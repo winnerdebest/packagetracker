@@ -151,3 +151,13 @@ class ContinentalSimulationTests(TestCase):
         self.assertEqual(resume_resp.status_code, 302)
         self.pkg.refresh_from_db()
         self.assertFalse(self.pkg.is_paused)
+
+    def test_health_check_endpoint(self):
+        resp = self.client.get('/health/')
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data['status'], 'ok')
+        self.assertEqual(data['database'], 'ok')
+
+        head_resp = self.client.head('/health')
+        self.assertEqual(head_resp.status_code, 200)

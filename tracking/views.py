@@ -7,13 +7,14 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.db import IntegrityError
+from django.db import IntegrityError, connection
 from django.db.models import Q
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .models import DeliveryHistory, DeliveryStatus, Package, ServiceType
 from .simulation import (
@@ -135,6 +136,33 @@ def login_view(request):
 def admin_logout_view(request):
     logout(request)
     return redirect('login')
+
+
+@never_cache
+@require_http_methods(['GET', 'HEAD'])
+def health_check_view(request):
+    """Lightweight health & keep-alive endpoint supporting GET and HEAD."""
+    db_ok = True
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+            cursor.fetchone()
+    except Exception:
+        db_ok = False
+
+    status_code = 200 if db_ok else 503
+    if request.method == 'HEAD':
+        return HttpResponse(status=status_code)
+
+    return JsonResponse(
+        {
+            'status': 'ok' if db_ok else 'degraded',
+            'service': 'continental-private-delivery',
+            'database': 'ok' if db_ok else 'error',
+            'timestamp': timezone.now().isoformat(),
+        },
+        status=status_code,
+    )
 
 
 def track_package_view(request):

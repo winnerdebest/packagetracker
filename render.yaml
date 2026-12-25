@@ -4,6 +4,7 @@ services:
     runtime: python
     plan: free
     region: ohio
+    healthCheckPath: /health/
     buildCommand: "./build.sh"
     startCommand: "gunicorn package_tracker.wsgi:application --bind 0.0.0.0:$PORT --workers 2"
     envVars:

@@ -2,6 +2,10 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    # Health & keep-alive
+    path('health/', views.health_check_view, name='health_check'),
+    path('health', views.health_check_view),
+
     # Public tracking & storefront
     path('', views.track_package_view, name='track_package'),
     path('track/results/', views.package_results_view, name='package_results'),

@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import sys
 import dj_database_url
 from environ import Env
 
@@ -95,9 +96,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'package_tracker.wsgi.application'
 
-# Database: uses Neon PostgreSQL via DATABASE_URL when set, otherwise local SQLite
+# Database: uses Neon PostgreSQL via DATABASE_URL when set (except during unit tests)
+RUNNING_TESTS = 'test' in sys.argv
 DATABASE_URL = env('DATABASE_URL', default='')
-if DATABASE_URL:
+if DATABASE_URL and not RUNNING_TESTS:
     DATABASES = {
         'default': dj_database_url.parse(
             DATABASE_URL,
@@ -148,6 +150,7 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=True)
+    SECURE_REDIRECT_EXEMPT = [r'^health/?$']
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
