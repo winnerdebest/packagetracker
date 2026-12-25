@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: continental-private-delivery
+    runtime: python
+    plan: free
+    region: ohio
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn package_tracker.wsgi:application --bind 0.0.0.0:$PORT --workers 2"
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"

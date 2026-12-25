@@ -1,0 +1,716 @@
+:root {
+  --cpd-bg: #09090B;
+  --cpd-bg-deep: #060608;
+  --cpd-surface: #111114;
+  --cpd-surface-2: #18181B;
+  --cpd-inset: #0B0B0E;
+
+  --cpd-border: rgba(255, 255, 255, 0.08);
+  --cpd-border-strong: rgba(255, 255, 255, 0.14);
+  --cpd-border-gold: rgba(223, 192, 125, 0.38);
+
+  --cpd-cta: #FAFAFA;
+  --cpd-cta-hover: #FFFFFF;
+  --cpd-cta-ink: #09090B;
+
+  --cpd-gold: #DFC07D;
+  --cpd-gold-soft: rgba(223, 192, 125, 0.12);
+
+  --cpd-cyan: #38BDF8;
+  --cpd-cyan-soft: rgba(56, 189, 248, 0.12);
+
+  --cpd-amber: #F59E0B;
+  --cpd-amber-soft: rgba(245, 158, 11, 0.12);
+  --cpd-amber-text: #FCD34D;
+
+  --cpd-red: #EF4444;
+  --cpd-red-soft: rgba(239, 68, 68, 0.12);
+  --cpd-red-text: #FCA5A5;
+
+  --cpd-emerald: #34D399;
+  --cpd-emerald-soft: rgba(52, 211, 153, 0.12);
+
+  --cpd-ink: #FAFAFA;
+  --cpd-ink-2: #A1A1AA;
+  --cpd-ink-3: #71717A;
+
+  --font-display: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--cpd-bg);
+  color: var(--cpd-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--cpd-bg);
+  color: var(--cpd-ink);
+  display: flex;
+  flex-direction: column;
+}
+
+::selection {
+  background: rgba(223, 192, 125, 0.28);
+  color: #FFFFFF;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.13);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile 2026 top-lit surfaces */
+.cpd-surface {
+  background-color: var(--cpd-surface);
+  border: 1px solid var(--cpd-border);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+.cpd-surface-raised {
+  background-color: var(--cpd-surface-2);
+  border: 1px solid var(--cpd-border-strong);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.cpd-glass {
+  background: rgba(14, 14, 18, 0.84);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+/* Subtle atmospheric hero light (quiet architectural top bloom) */
+.cpd-hero-ambient {
+  background:
+    radial-gradient(62% 58% at 72% 38%, rgba(223, 192, 125, 0.085) 0%, rgba(223, 192, 125, 0) 68%),
+    radial-gradient(45% 45% at 18% 12%, rgba(56, 189, 248, 0.045) 0%, rgba(56, 189, 248, 0) 70%);
+}
+
+/* Inputs */
+.cpd-input,
+.cpd-select,
+.cpd-textarea {
+  width: 100%;
+  background-color: var(--cpd-inset);
+  border: 1px solid var(--cpd-border-strong);
+  border-radius: 10px;
+  color: var(--cpd-ink);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  padding: 0.68rem 0.95rem;
+  caret-color: var(--cpd-gold);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.cpd-input::placeholder,
+.cpd-textarea::placeholder {
+  color: var(--cpd-ink-3);
+}
+
+.cpd-input:focus,
+.cpd-select:focus,
+.cpd-textarea:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+.cpd-select option {
+  background-color: #18181B;
+  color: #FAFAFA;
+}
+
+/* Buttons — Crisp White Primary + Subtle Dark Secondary */
+.cpd-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: var(--cpd-cta);
+  color: var(--cpd-cta-ink);
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 0.65rem 1.2rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: background-color 140ms cubic-bezier(0.23, 1, 0.32, 1), transform 120ms ease;
+}
+
+.cpd-btn-primary:hover {
+  background-color: var(--cpd-cta-hover);
+}
+
+.cpd-btn-primary:active {
+  transform: scale(0.975);
+}
+
+.cpd-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--cpd-ink);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.62rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--cpd-border-strong);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.cpd-btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.cpd-btn-secondary:active {
+  transform: scale(0.975);
+}
+
+.cpd-btn-amber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background-color: var(--cpd-amber-soft);
+  color: var(--cpd-amber-text);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9px;
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.cpd-btn-amber:hover {
+  background-color: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.cpd-btn-emerald {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background-color: var(--cpd-emerald-soft);
+  color: #6EE7B7;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9px;
+  border: 1px solid rgba(52, 211, 153, 0.34);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.cpd-btn-emerald:hover {
+  background-color: rgba(52, 211, 153, 0.2);
+  border-color: rgba(52, 211, 153, 0.55);
+}
+
+.cpd-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background-color: var(--cpd-red-soft);
+  color: var(--cpd-red-text);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9px;
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.cpd-btn-danger:hover {
+  background-color: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.52);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--cpd-gold);
+  outline-offset: 2px;
+}
+
+/* Status Pills */
+.cpd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.24rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cpd-pill-dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cpd-status-IN_TRANSIT,
+.cpd-status-PICKED_UP,
+.cpd-status-CUSTOMS_CLEARANCE,
+.cpd-status-OUT_FOR_DELIVERY {
+  background-color: rgba(56, 189, 248, 0.11);
+  color: #7DD3FC;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.cpd-status-IN_TRANSIT .cpd-pill-dot,
+.cpd-status-PICKED_UP .cpd-pill-dot,
+.cpd-status-CUSTOMS_CLEARANCE .cpd-pill-dot,
+.cpd-status-OUT_FOR_DELIVERY .cpd-pill-dot {
+  background-color: #38BDF8;
+}
+
+.cpd-status-ON_HOLD,
+.cpd-status-DELAYED {
+  background-color: rgba(245, 158, 11, 0.12);
+  color: #FCD34D;
+  border: 1px solid rgba(245, 158, 11, 0.36);
+}
+
+.cpd-status-ON_HOLD .cpd-pill-dot,
+.cpd-status-DELAYED .cpd-pill-dot {
+  background-color: #F59E0B;
+}
+
+.cpd-status-DELIVERED {
+  background-color: rgba(52, 211, 153, 0.12);
+  color: #6EE7B7;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
+.cpd-status-DELIVERED .cpd-pill-dot {
+  background-color: #34D399;
+}
+
+.cpd-status-PENDING {
+  background-color: rgba(223, 192, 125, 0.12);
+  color: #EAD29B;
+  border: 1px solid rgba(223, 192, 125, 0.3);
+}
+
+.cpd-status-PENDING .cpd-pill-dot {
+  background-color: #DFC07D;
+}
+
+/* Alert Banners — full border + tint, never one-sided bars */
+.cpd-alert-hold {
+  background-color: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  border-radius: 12px;
+  color: #FDE68A;
+}
+
+.cpd-alert-error {
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 12px;
+  color: #FECACA;
+}
+
+.cpd-alert-success {
+  background-color: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+  border-radius: 12px;
+  color: #A7F3D0;
+}
+
+/* Spatial Full-Screen Tracking Map Layout (Flightradar24 x Apple Maps) */
+.cpd-spatial-shell {
+  position: relative;
+  width: 100%;
+  height: calc(100dvh - 64px);
+  min-height: 560px;
+  overflow: hidden;
+  background-color: #060608;
+}
+
+/* Mobile-First Native Bottom Sheet (< 1024px) -> Floating Left Panel (>= 1024px) */
+.cpd-floating-manifest {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 82dvh;
+  max-height: calc(100dvh - 72px);
+  border-radius: 24px 24px 0 0;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(34%);
+  transition: transform 280ms cubic-bezier(0.23, 1, 0.32, 1);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.cpd-floating-manifest[data-sheet-state="peek"] {
+  transform: translateY(calc(100% - 148px));
+}
+
+.cpd-floating-manifest[data-sheet-state="half"] {
+  transform: translateY(38%);
+}
+
+.cpd-floating-manifest[data-sheet-state="full"] {
+  transform: translateY(0%);
+}
+
+.cpd-floating-manifest.is-dragging {
+  transition: none;
+}
+
+.cpd-manifest-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 1024px) {
+  .cpd-floating-manifest {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    right: auto;
+    bottom: 16px;
+    width: 416px;
+    height: auto;
+    max-height: none;
+    border-radius: 18px;
+    transform: none !important;
+    padding-bottom: 0;
+  }
+}
+
+/* Horizontal mobile snap-scroll utility */
+.cpd-hscroll {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.625rem;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.cpd-hscroll::-webkit-scrollbar {
+  display: none;
+}
+.cpd-hscroll > * {
+  scroll-snap-align: start;
+}
+
+/* Prevent iOS Safari zoom on inputs */
+@media (max-width: 767px) {
+  .cpd-input,
+  .cpd-select,
+  .cpd-textarea,
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"] {
+    font-size: 16px !important;
+  }
+}
+
+/* Leaflet Styling */
+.leaflet-container {
+  background: #060608 !important;
+  font-family: var(--font-body) !important;
+}
+
+.leaflet-tile-pane.cpd-tiles-dark {
+  filter: brightness(0.78) contrast(1.18) saturate(0.85);
+}
+
+.leaflet-tile-pane.cpd-tiles-clean {
+  filter: grayscale(18%) contrast(1.04);
+}
+
+.leaflet-tile-pane.cpd-tiles-satellite {
+  filter: brightness(0.82) saturate(0.95);
+}
+
+/* Animated dashed trajectory flow */
+@keyframes cpdDashFlow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.cpd-animated-dash {
+  animation: cpdDashFlow 1.8s linear infinite;
+}
+
+.cpd-map-tooltip {
+  background: rgba(14, 14, 18, 0.92) !important;
+  color: #FAFAFA !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 8px !important;
+  padding: 4px 9px !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+}
+
+.cpd-map-tooltip::before {
+  display: none !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: rgba(17, 17, 20, 0.96) !important;
+  color: #FAFAFA !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65) !important;
+}
+
+.leaflet-popup-tip {
+  background: #111114 !important;
+}
+
+.leaflet-popup-close-button {
+  color: #A1A1AA !important;
+}
+
+.leaflet-bar {
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 11px !important;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5) !important;
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background-color: rgba(14, 14, 18, 0.9) !important;
+  color: #FAFAFA !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: #222228 !important;
+  color: #DFC07D !important;
+}
+
+.leaflet-bar a:last-child {
+  border-bottom: none !important;
+}
+
+/* Directional Aircraft & Radar Beacon Marker */
+@keyframes cpdRadarPulse {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.78;
+  }
+  75% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.cpd-aircraft-marker {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cpd-aircraft-ring {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.38);
+  animation: cpdRadarPulse 2.2s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.cpd-aircraft-badge {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #09090B;
+  border: 2px solid #38BDF8;
+  color: #FAFAFA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+}
+
+.cpd-aircraft-marker.is-paused .cpd-aircraft-ring {
+  background: rgba(245, 158, 11, 0.42);
+}
+
+.cpd-aircraft-marker.is-paused .cpd-aircraft-badge {
+  border-color: #F59E0B;
+  background: #1C1408;
+  color: #FCD34D;
+}
+
+.cpd-aircraft-marker.is-delivered .cpd-aircraft-ring {
+  animation: none;
+  background: rgba(52, 211, 153, 0.25);
+}
+
+.cpd-aircraft-marker.is-delivered .cpd-aircraft-badge {
+  border-color: #34D399;
+  background: #091B15;
+  color: #6EE7B7;
+}
+
+/* Autocomplete Dropdown (sits cleanly above Leaflet controls & mini-map) */
+.cpd-autocomplete-menu {
+  position: absolute;
+  z-index: 1200;
+  width: 100%;
+  margin-top: 6px;
+  background-color: #18181B;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.78);
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.cpd-autocomplete-item {
+  padding: 10px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  transition: background-color 120ms ease;
+}
+
+.cpd-autocomplete-item:last-child {
+  border-bottom: none;
+}
+
+.cpd-autocomplete-item:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Action Popover Menu for Admin Table */
+.cpd-menu-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 196px;
+  background-color: #18181B;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.7);
+  z-index: 80;
+}
+
+.cpd-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #E4E4E7;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.cpd-menu-item:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #FFFFFF;
+}
+
+.cpd-menu-item.is-danger {
+  color: #FCA5A5;
+}
+
+.cpd-menu-item.is-danger:hover {
+  background-color: rgba(239, 68, 68, 0.14);
+  color: #FECACA;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cpd-aircraft-ring,
+  .cpd-animated-dash {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,73 +1,159 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Package Tracker</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Continental" />
+  <title>{% block title %}Continental Private Delivery{% endblock %}</title>
+  <link rel="manifest" href="{% static 'manifest.json' %}" />
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}" />
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}" />
 
-    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-    <style>
-        
-        #full-page-map {
-            position: fixed; /* Fixes it relative to the viewport */
-            top: 0;
-            left: 0;
-            width: 100vw; /* 100% of viewport width */
-            height: 100vh; /* 100% of viewport height */
-            z-index: -1; /* Puts it behind other content */
-        }
-
-        /* Ensure body and main content correctly overlay the map */
-        body {
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            background-color: transparent; /* Body itself should be transparent to show map */
-            margin: 0; /* Remove default body margin */
-        }
-
-        main {
-            position: relative; /* Essential for z-index to work against fixed map */
-            z-index: 1; /* Puts main content above the map */
-            flex-grow: 1; /* Allows main to take available space */
-            /* Added a slightly opaque background to make text readable over the map */
-            background-color: rgba(243, 244, 246, 0.85); /* Tailwind's bg-gray-100 with opacity */
-            padding-top: 1rem;
-            padding-bottom: 1rem;
-        }
-
-        /* Nav also needs to be on top */
-        nav {
-            position: relative;
-            z-index: 2; /* Higher than main, ensuring it's always on top */
-        }
-    </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'css/cpd.css' %}" />
+  {% block extra_head %}{% endblock %}
 </head>
-<body>
-    <!-- Sleek Navigation Bar -->
-    <nav class="bg-white shadow-sm">
-        <div class="container mx-auto px-4 py-3">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-3">
-                    <div class="w-8 h-8 bg-blue-600 rounded-md flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                        </svg>
-                    </div>
-                    <h1 class="text-xl font-semibold text-gray-800">GECU Logistics</h1>
-                </div>
-                
-            </div>
-        </div>
-    </nav>
+<body class="bg-[#09090B] text-[#FAFAFA] min-h-screen flex flex-col">
 
-    <!-- Clean Main Content Area -->
-    <main class="container mx-auto px-4 py-6">
-        <div class="max-w-3xl mx-auto bg-white rounded-lg shadow-sm p-6">
-            {% block content %}{% endblock %}
+  <!-- Global Navigation -->
+  <header class="sticky top-0 z-40 h-16 bg-[#09090B]/88 backdrop-blur-xl border-b border-white/[0.08]">
+    <div class="max-w-[1440px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <a href="{% url 'track_package' %}" class="flex items-center gap-2.5 sm:gap-3 group focus:outline-none">
+        <img src="{% static 'img/favicon.svg' %}" alt="Continental Private Delivery emblem" class="w-9 h-9 rounded-xl shrink-0 transition-transform duration-150 group-hover:scale-[1.04]" />
+        <span class="leading-tight">
+          <span class="block font-display text-[15px] font-semibold tracking-[-0.02em] text-[#FAFAFA]">Continental</span>
+          <span class="block text-[9px] sm:text-[9.5px] font-mono-num tracking-[0.16em] uppercase text-[#DFC07D]">Private Delivery</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-2 text-sm">
+        <a href="{% url 'track_package' %}" class="text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.05] transition-colors px-3 py-1.5 rounded-lg">Track</a>
+        <a href="{% url 'track_package' %}#network" class="text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.05] transition-colors px-3 py-1.5 rounded-lg">Network</a>
+        <a href="{% url 'track_package' %}#corridors" class="text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/[0.05] transition-colors px-3 py-1.5 rounded-lg">Corridors</a>
+
+        {% if request.user.is_authenticated %}
+          <span class="w-px h-4 bg-white/[0.1] mx-1.5"></span>
+          <a href="{% url 'list_packages' %}" class="cpd-btn-primary !py-1.5 !px-3.5 text-xs">
+            Dispatch Portal
+          </a>
+          <a href="{% url 'logout' %}" class="text-xs text-[#A1A1AA] hover:text-[#FAFAFA] px-2.5 py-1.5 rounded-lg">Sign Out</a>
+        {% endif %}
+      </nav>
+
+      <!-- Mobile Quick Controls + Menu Trigger (44x44 touch targets) -->
+      <div class="flex md:hidden items-center gap-2">
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'list_packages' %}" class="cpd-btn-primary !py-2 !px-3 text-xs">Portal</a>
+        {% else %}
+          <a href="{% url 'track_package' %}" class="cpd-btn-secondary !py-2 !px-3 text-xs">Track</a>
+        {% endif %}
+        <button
+          type="button"
+          id="cpd-mobile-nav-toggle"
+          class="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/[0.12] text-[#FAFAFA] flex items-center justify-center active:scale-95 transition-transform"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="cpd-mobile-nav-drawer"
+        >
+          <svg id="cpd-mobile-nav-icon-open" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <svg id="cpd-mobile-nav-icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Slide-Down Navigation Sheet -->
+  <div id="cpd-mobile-nav-drawer" class="md:hidden fixed inset-x-0 top-16 z-[550] hidden bg-[#09090B]/96 backdrop-blur-2xl border-b border-white/[0.1] shadow-[0_24px_60px_rgba(0,0,0,0.8)]">
+    <nav class="px-5 py-5 space-y-1.5">
+      <a href="{% url 'track_package' %}" class="cpd-mobile-nav-link flex items-center justify-between px-4 py-3.5 rounded-xl text-base font-medium text-[#FAFAFA] hover:bg-white/[0.05]">
+        <span>Track Consignment</span>
+        <svg class="w-4 h-4 text-[#71717A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </a>
+      <a href="{% url 'track_package' %}#network" class="cpd-mobile-nav-link flex items-center justify-between px-4 py-3.5 rounded-xl text-base font-medium text-[#D4D4D8] hover:bg-white/[0.05]">
+        <span>Global Hub Network</span>
+        <svg class="w-4 h-4 text-[#71717A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </a>
+      <a href="{% url 'track_package' %}#corridors" class="cpd-mobile-nav-link flex items-center justify-between px-4 py-3.5 rounded-xl text-base font-medium text-[#D4D4D8] hover:bg-white/[0.05]">
+        <span>Freight Corridors</span>
+        <svg class="w-4 h-4 text-[#71717A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </a>
+
+      {% if request.user.is_authenticated %}
+        <div class="pt-3 mt-3 border-t border-white/[0.08] flex flex-col gap-2.5">
+          <a href="{% url 'create_package' %}" class="cpd-btn-primary w-full py-3 text-sm">Launch New Consignment</a>
+          <div class="grid grid-cols-2 gap-2.5">
+            <a href="{% url 'list_packages' %}" class="cpd-btn-secondary py-2.5 text-sm">Dispatch Portal</a>
+            <a href="{% url 'logout' %}" class="cpd-btn-secondary py-2.5 text-sm text-[#A1A1AA]">Sign Out</a>
+          </div>
         </div>
+      {% endif %}
+
+      <div class="pt-4 text-center font-mono-num text-[11px] text-[#71717A]">
+        24/7 Desk · dispatch@continentalprivatedelivery.com
+      </div>
+    </nav>
+  </div>
+
+  {% block full_bleed_content %}
+    <main class="flex-1">
+      {% block content %}{% endblock %}
     </main>
+  {% endblock %}
+
+  {% block footer %}
+  <footer class="border-t border-white/[0.08] bg-[#060608] mt-auto pb-[env(safe-area-inset-bottom)]">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#71717A]">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <span class="font-display font-semibold text-[#FAFAFA] text-sm">Continental Private Delivery</span>
+        <span class="hidden sm:inline text-white/15">|</span>
+        <span>Global Private Air, Diplomatic & Bonded Freight Telemetry</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 sm:gap-5 font-mono-num">
+        <span>24/7 Dispatch Desk</span>
+        <a href="mailto:dispatch@continentalprivatedelivery.com" class="hover:text-[#FAFAFA] transition-colors">dispatch@continentalprivatedelivery.com</a>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const toggle = document.getElementById('cpd-mobile-nav-toggle');
+      const drawer = document.getElementById('cpd-mobile-nav-drawer');
+      const iconOpen = document.getElementById('cpd-mobile-nav-icon-open');
+      const iconClose = document.getElementById('cpd-mobile-nav-icon-close');
+      if (!toggle || !drawer) return;
+
+      function setOpen(open) {
+        drawer.classList.toggle('hidden', !open);
+        iconOpen.classList.toggle('hidden', open);
+        iconClose.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      toggle.addEventListener('click', () => setOpen(drawer.classList.contains('hidden')));
+      drawer.querySelectorAll('.cpd-mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setOpen(false);
+      });
+    });
+  </script>
+  {% block extra_scripts %}{% endblock %}
 </body>
 </html>

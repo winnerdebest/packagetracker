@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waybill {{ package.tracking_number }} — Continental Private Delivery</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}" />
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="{% static 'css/cpd.css' %}" />
+  <style>
+    @media print {
+      body { background: #FFFFFF !important; color: #111827 !important; }
+      .no-print { display: none !important; }
+      .waybill-sheet { background: #FFFFFF !important; color: #111827 !important; border: 1.5px solid #111827 !important; box-shadow: none !important; }
+      .waybill-sheet * { color: #111827 !important; border-color: #D1D5DB !important; }
+      .waybill-cell { background: #F9FAFB !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#09090B] text-[#FAFAFA] min-h-screen py-8 px-4">
+
+  <div class="max-w-3xl mx-auto">
+    <div class="no-print flex items-center justify-between mb-5">
+      <a href="{% url 'track_detail' package.tracking_number %}" class="text-sm text-[#A1A1AA] hover:text-[#FAFAFA] inline-flex items-center gap-1.5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+        Back to Live Map
+      </a>
+      <button type="button" onclick="window.print()" class="cpd-btn-primary text-xs">
+        Print / Save PDF Waybill
+      </button>
+    </div>
+
+    <article class="waybill-sheet cpd-surface p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.09]">
+        <div class="flex items-center gap-3">
+          <img src="{% static 'img/favicon.svg' %}" alt="Continental Private Delivery emblem" class="w-10 h-10 rounded-xl shrink-0" />
+          <div>
+            <h1 class="font-display text-lg font-semibold tracking-tight text-[#FAFAFA]">Continental Private Delivery</h1>
+            <p class="text-xs text-[#A1A1AA]">Official Consignment Air Waybill & Custody Receipt</p>
+          </div>
+        </div>
+
+        <div class="sm:text-right">
+          <div class="text-[11px] font-mono-num uppercase text-[#A1A1AA]">Waybill Number</div>
+          <div class="font-mono-num text-2xl font-bold text-[#DFC07D]">{{ package.tracking_number }}</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 py-6 border-b border-white/[0.09] items-center">
+        <div class="sm:col-span-8 space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="waybill-cell bg-[#0B0B0E] border border-white/[0.08] rounded-xl p-4">
+              <div class="text-[11px] font-mono-num text-[#71717A] uppercase">Origin</div>
+              <div class="font-mono-num text-xl font-bold text-[#FAFAFA] mt-1">{{ state.origin_code }}</div>
+              <div class="text-xs text-[#A1A1AA] mt-0.5">{{ state.origin_city }}</div>
+            </div>
+            <div class="waybill-cell bg-[#0B0B0E] border border-white/[0.08] rounded-xl p-4">
+              <div class="text-[11px] font-mono-num text-[#71717A] uppercase">Destination</div>
+              <div class="font-mono-num text-xl font-bold text-[#FAFAFA] mt-1">{{ state.destination_code }}</div>
+              <div class="text-xs text-[#A1A1AA] mt-0.5">{{ state.destination_city }}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 text-xs">
+            <div class="waybill-cell bg-[#0B0B0E] border border-white/[0.08] rounded-xl p-3">
+              <div class="text-[#71717A]">Service Tier</div>
+              <div class="font-semibold text-[#FAFAFA] mt-1">{{ package.get_service_type_display }}</div>
+            </div>
+            <div class="waybill-cell bg-[#0B0B0E] border border-white/[0.08] rounded-xl p-3">
+              <div class="text-[#71717A]">Status</div>
+              <div class="font-semibold text-[#DFC07D] mt-1">{{ state.effective_status_display }}</div>
+            </div>
+            <div class="waybill-cell bg-[#0B0B0E] border border-white/[0.08] rounded-xl p-3">
+              <div class="text-[#71717A]">Est. Delivery</div>
+              <div class="font-mono-num font-semibold text-[#FAFAFA] mt-1">{{ package.estimated_delivery|date:"M j, Y" }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sm:col-span-4 flex flex-col items-center justify-center">
+          <div class="bg-white p-3 rounded-xl inline-block">
+            <div id="cpd-waybill-qr"></div>
+          </div>
+          <div class="text-[11px] font-mono-num text-[#A1A1AA] mt-2 text-center">Scan to open live map</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-6 border-b border-white/[0.09] text-sm">
+        <div>
+          <div class="text-xs font-mono-num uppercase text-[#71717A]">Shipper / Originator</div>
+          <div class="font-semibold text-[#FAFAFA] mt-1">{{ package.sender_name|default:"Continental Private Vault Client" }}</div>
+          <div class="text-xs text-[#A1A1AA] mt-0.5">{{ state.origin_city }}</div>
+        </div>
+        <div>
+          <div class="text-xs font-mono-num uppercase text-[#71717A]">Consignee / Recipient</div>
+          <div class="font-semibold text-[#FAFAFA] mt-1">{{ package.recipient_name|default:"Verified Private Recipient" }}</div>
+          <div class="text-xs text-[#A1A1AA] mt-0.5">
+            {{ state.destination_city }}{% if package.recipient_contact %} · {{ package.recipient_contact }}{% endif %}
+          </div>
+        </div>
+        <div class="sm:col-span-2 pt-2">
+          <div class="text-xs font-mono-num uppercase text-[#71717A]">Consignment Manifest</div>
+          <div class="text-sm text-[#D4D4D8] mt-1">
+            {{ package.package_description|default:"Sealed Private Consignment" }} —
+            <span class="font-mono-num">{{ package.pieces }} piece{% if package.pieces != 1 %}s{% endif %}</span>
+            {% if package.weight_kg %} · <span class="font-mono-num">{{ package.weight_kg }} kg</span>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if state.is_paused and state.pause_reason %}
+        <div class="cpd-alert-hold p-4 my-5 text-sm">
+          <div class="font-bold text-amber-300 text-xs uppercase tracking-wider">Active Hold Notice</div>
+          <p class="mt-1">{{ state.pause_reason }}</p>
+        </div>
+      {% endif %}
+
+      <div class="pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#71717A] font-mono-num">
+        <span>Issued: {{ package.created_at|date:"Y-m-d H:i" }} UTC</span>
+        <span>{{ track_url }}</span>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const target = document.getElementById('cpd-waybill-qr');
+      if (target && typeof QRCode !== 'undefined') {
+        new QRCode(target, {
+          text: "{{ track_url|escapejs }}",
+          width: 144,
+          height: 144,
+          colorDark: "#09090B",
+          colorLight: "#FFFFFF",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    });
+  </script>
+</body>
+</html>

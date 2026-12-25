@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cpdBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18181D"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <linearGradient id="cpdGold" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2DCA6"/>
+      <stop offset="52%" stop-color="#DFC07D"/>
+      <stop offset="100%" stop-color="#A88542"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#cpdBg)" stroke="url(#cpdGold)" stroke-width="2.5"/>
+  <!-- Outer precision C-meridian orbital arc -->
+  <path d="M46.5 21.5A18 18 0 1 0 46.5 42.5" stroke="url(#cpdGold)" stroke-width="4.2" stroke-linecap="round"/>
+  <!-- Inner sweeping meridian wing / trajectory arrow -->
+  <path d="M22 38L44 26L33.5 41.5L31.5 34.5L22 38Z" fill="url(#cpdGold)"/>
+  <!-- Live beacon star dot -->
+  <circle cx="48" cy="24" r="3.2" fill="#38BDF8"/>
+</svg>

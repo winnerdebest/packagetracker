@@ -1,96 +1,300 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login | GECU Logistics</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-        }
-        .login-card {
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-        }
-        .package-icon {
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-        }
-        .header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
-        }
-    </style>
-</head>
-<body>
-    <!-- Modern Header with Navigation -->
-    <header class="header text-white shadow-lg">
-        <div class="container mx-auto px-4">
-            <div class="flex items-center justify-between h-16">
-                <!-- Logo/Brand -->
-                <div class="flex items-center space-x-3">
-                    <div class="w-8 h-8 bg-white rounded-md flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                        </svg>
-                    </div>
-                    <h1 class="text-xl font-semibold">GECU Logistics</h1>
-                </div>
-                
-                
-                
-                
-            </div>
-        </div>
-    </header>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Dispatch Portal Sign In — Continental Private Delivery</title>
+  <link rel="manifest" href="{% static 'manifest.json' %}" />
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}" />
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'img/apple-touch-icon.png' %}" />
 
-    <!-- Login Form Section -->
-    <main class="min-h-screen flex items-center justify-center py-12">
-        <div class="login-card bg-white rounded-xl p-8 w-full max-w-md mx-4">
-            <div class="text-center mb-8">
-                <div class="package-icon w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-4">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                    </svg>
-                </div>
-                <h1 class="text-2xl font-bold text-gray-800 mb-1">Admin Login</h1>
-                <p class="text-gray-500">Access your management dashboard</p>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'css/cpd.css' %}" />
+  <style>
+    .cpd-login-stage {
+      background:
+        radial-gradient(65% 55% at 15% 20%, rgba(223, 192, 125, 0.1) 0%, rgba(223, 192, 125, 0) 68%),
+        radial-gradient(50% 50% at 80% 85%, rgba(56, 189, 248, 0.065) 0%, rgba(56, 189, 248, 0) 68%),
+        #0B0B0E;
+    }
+    .cpd-grid-lines {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+  </style>
+</head>
+<body class="bg-[#09090B] text-[#FAFAFA] min-h-[100dvh] flex flex-col">
+
+  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-[100dvh]">
+
+    <!-- Left Architectural Operations Panel (Desktop Only) -->
+    <section class="hidden lg:flex lg:col-span-6 xl:col-span-7 relative flex-col justify-between p-10 xl:p-14 border-r border-white/[0.08] cpd-login-stage overflow-hidden">
+      <div class="absolute inset-0 cpd-grid-lines pointer-events-none"></div>
+
+      <!-- Brand Mark -->
+      <div class="relative z-10 flex items-center justify-between">
+        <a href="{% url 'track_package' %}" class="flex items-center gap-3 group">
+          <img src="{% static 'img/favicon.svg' %}" alt="Continental Private Delivery emblem" class="w-10 h-10 rounded-xl shrink-0 transition-transform duration-150 group-hover:scale-[1.04]" />
+          <span class="leading-tight">
+            <span class="block font-display text-base font-semibold tracking-[-0.02em] text-[#FAFAFA]">Continental</span>
+            <span class="block text-[9.5px] font-mono-num tracking-[0.16em] uppercase text-[#DFC07D]">Private Delivery</span>
+          </span>
+        </a>
+
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] font-mono-num text-[11px] text-[#A1A1AA]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
+          <span>UTC</span>
+          <span id="cpd-login-utc" class="text-[#FAFAFA]">--:--:--</span>
+        </div>
+      </div>
+
+      <!-- Centerpiece Corridor Telemetry Preview -->
+      <div class="relative z-10 my-auto py-10 max-w-xl">
+        <h2 class="font-display text-3xl xl:text-[2.6rem] font-semibold tracking-[-0.035em] leading-[1.08] text-[#FAFAFA]">
+          Global corridor dispatch and custody control.
+        </h2>
+        <p class="mt-4 text-[15px] text-[#A1A1AA] leading-relaxed max-w-lg">
+          Launch automated transcontinental routes, publish real-time customs hold notices, issue QR waybills, and oversee every consignment from one command console.
+        </p>
+
+        <!-- Minimal Live Corridor Telemetry Card -->
+        <div class="mt-8 rounded-2xl bg-[#111114]/90 border border-white/[0.09] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-md">
+          <div class="flex items-center justify-between text-[11px] font-mono-num text-[#71717A] mb-4">
+            <span class="flex items-center gap-2 text-[#FAFAFA]">
+              <span class="w-2 h-2 rounded-full bg-[#38BDF8]"></span>
+              DISPATCH TELEMETRY FEED
+            </span>
+            <span class="text-[#DFC07D]">ACTIVE CORRIDORS</span>
+          </div>
+
+          <svg viewBox="0 0 480 132" class="w-full h-auto" aria-hidden="true">
+            <path d="M 418 86 Q 318 32 238 42" fill="none" stroke="#DFC07D" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M 238 42 Q 190 30 156 44" fill="none" stroke="#DFC07D" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M 156 44 Q 108 50 58 80" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.8" stroke-dasharray="5 6" stroke-linecap="round"/>
+            <path d="M 384 96 Q 280 76 196 50" fill="none" stroke="rgba(56,189,248,0.25)" stroke-width="1.4" stroke-dasharray="4 5"/>
+
+            <circle cx="418" cy="86" r="4.5" fill="#DFC07D" stroke="#111114" stroke-width="2"/>
+            <circle cx="316" cy="54" r="3.5" fill="#18181B" stroke="#DFC07D" stroke-width="1.8"/>
+            <circle cx="238" cy="42" r="4" fill="#DFC07D" stroke="#111114" stroke-width="2"/>
+            <circle cx="58" cy="80" r="4.5" fill="#18181B" stroke="#FAFAFA" stroke-width="2"/>
+
+            <circle cx="156" cy="44" r="12" fill="rgba(56,189,248,0.16)"/>
+            <circle cx="156" cy="44" r="5" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2"/>
+
+            <g font-family="Geist Mono, monospace" font-size="10" fill="#A1A1AA">
+              <text x="406" y="108">PVG</text>
+              <text x="304" y="75">DXB</text>
+              <text x="226" y="27">FRA</text>
+              <text x="46" y="102">JFK</text>
+            </g>
+          </svg>
+
+          <div class="mt-3 pt-3.5 border-t border-white/[0.07] grid grid-cols-3 gap-4 text-xs">
+            <div>
+              <div class="text-[#71717A]">Auto-Routing</div>
+              <div class="font-mono-num text-[#FAFAFA] font-medium mt-0.5">7 Presets + Custom</div>
             </div>
-            {% if messages %}
-            <div class="mt-4 text-red-600 text-sm text-center">
-                {% for message in messages %}
-                    <p>{{ message }}</p>
-                {% endfor %}
+            <div>
+              <div class="text-[#71717A]">Hold Control</div>
+              <div class="font-mono-num text-[#DFC07D] font-medium mt-0.5">Freeze & Shift ETA</div>
             </div>
+            <div>
+              <div class="text-[#71717A]">Waybills</div>
+              <div class="font-mono-num text-[#FAFAFA] font-medium mt-0.5">QR & Print PDF</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Compliance Line -->
+      <div class="relative z-10 flex items-center justify-between text-xs text-[#71717A]">
+        <span>Authorized Dispatch Personnel Only</span>
+        <span class="font-mono-num">30m Inactivity Session Lock</span>
+      </div>
+    </section>
+
+    <!-- Right Sign-In Column (Full Screen Clean Mobile Experience + Crisp Desktop Right Side) -->
+    <main class="lg:col-span-6 xl:col-span-5 flex flex-col justify-between px-5 sm:px-8 lg:px-12 xl:px-16 py-6 sm:py-10 bg-[#09090B]">
+
+      <!-- Top Bar (Mobile Brand + Back to Tracking) -->
+      <div class="flex items-center justify-between">
+        <a href="{% url 'track_package' %}" class="lg:hidden flex items-center gap-2.5">
+          <img src="{% static 'img/favicon.svg' %}" alt="Continental Private Delivery emblem" class="w-9 h-9 rounded-xl shrink-0" />
+          <span class="leading-tight">
+            <span class="block font-display text-[15px] font-semibold text-[#FAFAFA]">Continental</span>
+            <span class="block text-[9px] font-mono-num tracking-[0.16em] uppercase text-[#DFC07D]">Private Delivery</span>
+          </span>
+        </a>
+
+        <a href="{% url 'track_package' %}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors lg:ml-auto py-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"/>
+          </svg>
+          <span>Public Tracking</span>
+        </a>
+      </div>
+
+      <!-- Centered Form Area -->
+      <div class="w-full max-w-[400px] mx-auto my-auto py-8">
+        <div class="mb-7">
+          <div class="w-11 h-11 rounded-2xl bg-[#111114] border border-white/[0.1] text-[#DFC07D] flex items-center justify-center mb-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <h1 class="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.03em] text-[#FAFAFA]">
+            Sign in to Dispatch
+          </h1>
+          <p class="text-sm text-[#A1A1AA] mt-1.5 leading-relaxed">
+            Enter your operator credentials to access the Continental command center.
+          </p>
+        </div>
+
+        {% if messages %}
+          <div class="mb-5 space-y-2" role="alert">
+            {% for message in messages %}
+              <div class="cpd-alert-error px-4 py-3 text-sm flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-red-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 8v4M12 16h.01"/>
+                </svg>
+                <span>{{ message }}</span>
+              </div>
+            {% endfor %}
+          </div>
         {% endif %}
 
-            <form method="POST" class="space-y-5">
+        <form method="POST" class="space-y-4">
+          {% csrf_token %}
 
-                {% csrf_token %}
-                <div>
-                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                    <input type="email" id="email" name="email" class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="admin@example.com">
-                </div>
-
-                <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
-                        
-                    </div>
-                    <input type="password" id="password" name="password" class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="••••••••">
-                </div>
-
-                
-
-                <button type="submit" class="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition duration-200">
-                    Sign In
-                </button>
-            </form>
-
-            <div class="mt-6 text-center text-sm text-gray-500">
-                © 2025 GECU Logistics. All rights reserved.
+          <div>
+            <label for="email" class="block text-xs font-medium text-[#D4D4D8] mb-1.5">Email or Username</label>
+            <div class="relative">
+              <svg class="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              <input
+                type="text"
+                id="email"
+                name="email"
+                required
+                autofocus
+                autocomplete="username"
+                class="cpd-input !pl-10 !py-3"
+                placeholder="operator@continental.delivery"
+              />
             </div>
+          </div>
+
+          <div>
+            <label for="password" class="block text-xs font-medium text-[#D4D4D8] mb-1.5">Password</label>
+            <div class="relative">
+              <svg class="w-4 h-4 text-[#71717A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                autocomplete="current-password"
+                class="cpd-input !pl-10 !pr-11 !py-3"
+                placeholder="Enter your password"
+              />
+              <button
+                type="button"
+                id="cpd-toggle-pw"
+                class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-[#71717A] hover:text-[#FAFAFA] flex items-center justify-center transition-colors"
+                aria-label="Show password"
+              >
+                <svg id="cpd-eye-open" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg id="cpd-eye-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                  <line x1="2" x2="22" y1="2" y2="22"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" class="cpd-btn-primary w-full py-3.5 text-sm">
+              <span>Sign In to Command Center</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-7 pt-6 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#71717A]">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
+            Encrypted Session
+          </span>
+          <a href="{% url 'admin:index' %}" class="hover:text-[#FAFAFA] transition-colors font-mono-num">Django Admin</a>
         </div>
+      </div>
+
+      <!-- Footer Strip -->
+      <div class="flex items-center justify-between text-[11px] text-[#71717A] pb-[env(safe-area-inset-bottom)]">
+        <span>Continental Private Delivery</span>
+        <span class="font-mono-num">v2.0 Dispatch</span>
+      </div>
     </main>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Live UTC clock on left dispatch panel
+      const utcEl = document.getElementById('cpd-login-utc');
+      function tick() {
+        if (!utcEl) return;
+        utcEl.textContent = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'UTC',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        }).format(new Date());
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      // Show / Hide password toggle
+      const toggle = document.getElementById('cpd-toggle-pw');
+      const pw = document.getElementById('password');
+      const eyeOpen = document.getElementById('cpd-eye-open');
+      const eyeOff = document.getElementById('cpd-eye-off');
+      if (toggle && pw) {
+        toggle.addEventListener('click', () => {
+          const isPw = pw.type === 'password';
+          pw.type = isPw ? 'text' : 'password';
+          eyeOpen.classList.toggle('hidden', isPw);
+          eyeOff.classList.toggle('hidden', !isPw);
+          toggle.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password');
+        });
+      }
+    });
+  </script>
 </body>
 </html>

@@ -1,287 +1,456 @@
 {% extends 'tracking/base.html' %}
-{% load static %}
+
+{% block title %}Dispatch Command Center — Continental Private Delivery{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-gray-50 py-6 px-4 sm:px-6 lg:px-8">
-  <div class="max-w-7xl mx-auto">
-    <!-- Header Section -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-  <div>
-    <div class="flex items-center gap-4">
-      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Package Tracking</h1>
-      <span class="text-sm font-medium text-gray-600">Hello, {{ request.user.username }}!</span>
+<div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#FAFAFA]">Dispatch Command Center</h1>
+      <p class="text-sm text-[#A1A1AA] mt-1">
+        Signed in as <span class="font-mono-num text-[#DFC07D]">{{ request.user.username }}</span> · Manage global corridors, live telemetry, and customs holds.
+      </p>
     </div>
-    <p class="mt-1 text-sm text-gray-500">View and manage all your packages</p>
-  </div>
-  
-  <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-    <a href="{% url "create_package" %}" class="inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-      <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+
+    <a href="{% url 'create_package' %}" class="cpd-btn-primary self-start sm:self-auto">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"/>
       </svg>
-      Add New Package
-    </a>
-    
-    <a href="{% url 'logout' %}" class="inline-flex justify-center items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-      <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-      </svg>
-      Logout
+      <span>New Consignment</span>
     </a>
   </div>
-</div>
 
-    <!-- Messages/Alerts -->
-    {% if messages %}
-      <div class="mb-6 space-y-4">
-        {% for message in messages %}
-          <div class="rounded-md p-4
-            {% if message.tags == 'success' %} bg-green-50 border border-green-200 {% endif %}
-            {% if message.tags == 'error' %} bg-red-50 border border-red-200 {% endif %}
-            {% if message.tags == 'warning' %} bg-yellow-50 border border-yellow-200 {% endif %}
-            {% if message.tags == 'info' %} bg-blue-50 border border-blue-200 {% endif %}">
-            <div class="flex">
-              <div class="flex-shrink-0">
-                <svg class="h-5 w-5
-                  {% if message.tags == 'success' %} text-green-400 {% endif %}
-                  {% if message.tags == 'error' %} text-red-400 {% endif %}
-                  {% if message.tags == 'warning' %} text-yellow-400 {% endif %}
-                  {% if message.tags == 'info' %} text-blue-400 {% endif %}" 
-                  viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
-                </svg>
-              </div>
-              <div class="ml-3">
-                <p class="text-sm font-medium
-                  {% if message.tags == 'success' %} text-green-800 {% endif %}
-                  {% if message.tags == 'error' %} text-red-800 {% endif %}
-                  {% if message.tags == 'warning' %} text-yellow-800 {% endif %}
-                  {% if message.tags == 'info' %} text-blue-800 {% endif %}">
-                  {{ message }}
-                </p>
-              </div>
-            </div>
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
+  <!-- Flash Messages -->
+  {% if messages %}
+    <div class="space-y-2.5">
+      {% for message in messages %}
+        <div class="{% if message.tags == 'warning' %}cpd-alert-hold{% elif message.tags == 'error' %}cpd-alert-error{% else %}cpd-alert-success{% endif %} px-4 py-3 text-sm">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
 
-    <!-- Package List -->
-    {% if packages %}
-      <!-- Desktop Table (hidden on mobile) -->
-      <div class="hidden md:block bg-white shadow overflow-hidden sm:rounded-lg">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gray-50">
-            <tr>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Tracking #
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Status
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Current Location
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Destination
-              </th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Est. Delivery
-              </th>
-              <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            {% for package in packages %}
-            <tr class="hover:bg-gray-50">
-              <td class="px-6 py-4 whitespace-nowrap">
-                <a href="{{ package.view_url }}" class="text-blue-600 hover:text-blue-800 font-medium">
-                  {{ package.tracking_number }}
+  <!-- Telemetry Ledger Strip -->
+  <div class="cpd-surface grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-white/[0.07] overflow-hidden">
+    <a href="{% url 'list_packages' %}?status=ALL{% if query %}&q={{ query|urlencode }}{% endif %}" class="p-5 hover:bg-white/[0.025] transition-colors">
+      <div class="text-xs font-medium text-[#A1A1AA]">Total Consignments</div>
+      <div class="font-mono-num text-3xl font-bold text-[#FAFAFA] mt-1.5">{{ counts.total }}</div>
+    </a>
+    <a href="{% url 'list_packages' %}?status=ACTIVE{% if query %}&q={{ query|urlencode }}{% endif %}" class="p-5 hover:bg-white/[0.025] transition-colors">
+      <div class="text-xs font-medium text-[#A1A1AA]">Active in Corridor</div>
+      <div class="font-mono-num text-3xl font-bold text-[#38BDF8] mt-1.5">{{ counts.active }}</div>
+    </a>
+    <a href="{% url 'list_packages' %}?status=ON_HOLD{% if query %}&q={{ query|urlencode }}{% endif %}" class="p-5 hover:bg-white/[0.025] transition-colors">
+      <div class="text-xs font-medium text-[#A1A1AA]">Stopped / On Hold</div>
+      <div class="font-mono-num text-3xl font-bold text-[#F59E0B] mt-1.5">{{ counts.on_hold }}</div>
+    </a>
+    <a href="{% url 'list_packages' %}?status=DELIVERED{% if query %}&q={{ query|urlencode }}{% endif %}" class="p-5 hover:bg-white/[0.025] transition-colors">
+      <div class="text-xs font-medium text-[#A1A1AA]">Delivered</div>
+      <div class="font-mono-num text-3xl font-bold text-[#34D399] mt-1.5">{{ counts.delivered }}</div>
+    </a>
+  </div>
+
+  <!-- Filter Tabs & Search -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div class="cpd-hscroll max-w-full p-1 rounded-xl bg-[#111114] border border-white/[0.08] self-start">
+      <a href="{% url 'list_packages' %}?status=ALL{% if query %}&q={{ query|urlencode }}{% endif %}"
+         class="px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-colors {% if status_filter == 'ALL' %}bg-[#FAFAFA] text-[#09090B]{% else %}text-[#A1A1AA] hover:text-[#FAFAFA]{% endif %}">
+        All
+      </a>
+      <a href="{% url 'list_packages' %}?status=ACTIVE{% if query %}&q={{ query|urlencode }}{% endif %}"
+         class="px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-colors {% if status_filter == 'ACTIVE' %}bg-[#FAFAFA] text-[#09090B]{% else %}text-[#A1A1AA] hover:text-[#FAFAFA]{% endif %}">
+        In Transit
+      </a>
+      <a href="{% url 'list_packages' %}?status=ON_HOLD{% if query %}&q={{ query|urlencode }}{% endif %}"
+         class="px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-colors {% if status_filter == 'ON_HOLD' %}bg-[#FAFAFA] text-[#09090B]{% else %}text-[#A1A1AA] hover:text-[#FAFAFA]{% endif %}">
+        On Hold
+      </a>
+      <a href="{% url 'list_packages' %}?status=DELIVERED{% if query %}&q={{ query|urlencode }}{% endif %}"
+         class="px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-colors {% if status_filter == 'DELIVERED' %}bg-[#FAFAFA] text-[#09090B]{% else %}text-[#A1A1AA] hover:text-[#FAFAFA]{% endif %}">
+        Delivered
+      </a>
+    </div>
+
+    <form method="GET" class="flex items-center gap-2 w-full md:w-96">
+      <input type="hidden" name="status" value="{{ status_filter }}" />
+      <input
+        type="text"
+        name="q"
+        value="{{ query }}"
+        class="cpd-input !py-2 text-sm"
+        placeholder="Search waybill, city, shipper, recipient..."
+      />
+      <button type="submit" class="cpd-btn-secondary !py-2 text-xs shrink-0">Filter</button>
+    </form>
+  </div>
+
+  {% if packages %}
+    <!-- Clean Linear-Style Desktop Table (No Button Soup) -->
+    <div class="hidden lg:block cpd-surface">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-white/[0.08] text-[11px] font-mono-num uppercase tracking-wider text-[#71717A]">
+            <th class="py-3.5 px-5">Waybill & Client</th>
+            <th class="py-3.5 px-4">Corridor</th>
+            <th class="py-3.5 px-4">Live Status</th>
+            <th class="py-3.5 px-4">Est. Delivery</th>
+            <th class="py-3.5 px-5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/[0.06] text-sm">
+          {% for pkg in packages %}
+            <tr class="hover:bg-white/[0.02] transition-colors">
+              <td class="py-4 px-5 align-middle">
+                <a href="{{ pkg.view_url }}" class="font-mono-num font-bold text-[#FAFAFA] hover:text-[#DFC07D] transition-colors">
+                  {{ pkg.tracking_number }}
                 </a>
+                <div class="text-xs text-[#A1A1AA] mt-0.5">
+                  {{ pkg.get_service_type_display }}{% if pkg.recipient_name %} · {{ pkg.recipient_name }}{% endif %}
+                </div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
-                  {% if package.status == 'DELIVERED' %} bg-green-100 text-green-800
-                  {% elif package.status == 'IN_TRANSIT' %} bg-blue-100 text-blue-800
-                  {% elif package.status == 'OUT_FOR_DELIVERY' %} bg-purple-100 text-purple-800
-                  {% elif package.status == 'DELAYED' %} bg-red-100 text-red-800
-                  {% else %} bg-yellow-100 text-yellow-800 {% endif %}">
-                  {{ package.get_status_display }}
-                </span>
+
+              <td class="py-4 px-4 align-middle">
+                <div class="flex items-center gap-2 font-mono-num text-xs font-semibold text-[#FAFAFA]">
+                  <span>{{ pkg.live.origin_code }}</span>
+                  <span class="text-[#DFC07D]">→</span>
+                  <span>{{ pkg.live.destination_code }}</span>
+                  <span class="font-sans font-normal text-[#A1A1AA]">{{ pkg.live.origin_short }} to {{ pkg.live.destination_short }}</span>
+                </div>
+                <div class="text-xs text-[#71717A] mt-0.5">{{ pkg.live.active_leg_label }}</div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                {{ package.current_city|default:"-" }}
+
+              <td class="py-4 px-4 align-middle max-w-xs">
+                <div class="flex items-center gap-2.5">
+                  <span class="cpd-pill cpd-status-{{ pkg.live.effective_status }}">
+                    <span class="cpd-pill-dot"></span>
+                    <span>{{ pkg.live.effective_status_display }}</span>
+                  </span>
+                  <span class="font-mono-num text-xs text-[#A1A1AA]">{{ pkg.live.progress_percent }}%</span>
+                </div>
+                <div class="mt-2 h-1 w-40 rounded-full bg-white/[0.08] overflow-hidden">
+                  <div
+                    class="h-full rounded-full"
+                    style="width:{{ pkg.live.progress_percent }}%;background:{% if pkg.is_paused %}#F59E0B{% elif pkg.live.effective_status == 'DELIVERED' %}#34D399{% else %}#DFC07D{% endif %};"
+                  ></div>
+                </div>
+                {% if pkg.is_paused and pkg.pause_reason %}
+                  <div class="mt-1.5 text-xs text-amber-300/90 truncate max-w-[260px]" title="{{ pkg.pause_reason }}">
+                    {{ pkg.pause_reason }}
+                  </div>
+                {% endif %}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                {{ package.destination_city|default:"-" }}
+
+              <td class="py-4 px-4 align-middle whitespace-nowrap">
+                <div class="font-mono-num text-xs text-[#FAFAFA]">{{ pkg.estimated_delivery|date:"M j, Y" }}</div>
+                <div class="font-mono-num text-[11px] text-[#71717A] mt-0.5">{{ pkg.estimated_delivery|date:"H:i" }} UTC</div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {{ package.estimated_delivery|date:"M j, Y"|default:"-" }}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                <div class="flex justify-end space-x-3">
-                  <a href="{{ package.view_url }}" class="text-indigo-600 hover:text-indigo-900" title="View">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                  </a>
-                  <button type="button" class="copy-link-btn text-gray-600 hover:text-gray-900" data-url="{{ package.view_url }}" title="Copy Link">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                  </button>
-                  <a href="#" class="text-yellow-600 hover:text-yellow-900" title="Edit">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
-                  </a>
-                  <a href="#" class="text-red-600 hover:text-red-900" title="Delete">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </a>
+
+              <!-- 1 Primary Contextual Action + Live Map + Clean ••• Menu -->
+              <td class="py-4 px-5 align-middle">
+                <div class="flex items-center justify-end gap-2">
+                  {% if pkg.is_paused %}
+                    <form method="POST" action="{% url 'resume_package' pkg.id %}" class="inline">
+                      {% csrf_token %}
+                      <button type="submit" class="cpd-btn-emerald !py-1.5 !px-3 text-xs">Resume</button>
+                    </form>
+                  {% elif pkg.live.effective_status != 'DELIVERED' %}
+                    <button
+                      type="button"
+                      class="cpd-btn-amber !py-1.5 !px-3 text-xs open-hold-btn"
+                      data-action="{% url 'hold_package' pkg.id %}"
+                      data-tracking="{{ pkg.tracking_number }}"
+                      data-reason=""
+                      data-city="{{ pkg.live.current_city|escape }}"
+                    >
+                      Stop / Hold
+                    </button>
+                  {% endif %}
+
+                  <a href="{{ pkg.view_url }}" class="cpd-btn-secondary !py-1.5 !px-3 text-xs">Live Map</a>
+
+                  <!-- Clean ••• Action Dropdown -->
+                  <div class="relative cpd-action-menu">
+                    <button
+                      type="button"
+                      class="cpd-btn-secondary !py-1.5 !px-2.5 text-xs cpd-menu-trigger"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      title="More actions"
+                    >
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="5" cy="12" r="1.75"/>
+                        <circle cx="12" cy="12" r="1.75"/>
+                        <circle cx="19" cy="12" r="1.75"/>
+                      </svg>
+                    </button>
+
+                    <div class="cpd-menu-popover hidden" role="menu">
+                      {% if not pkg.is_paused and pkg.live.effective_status != 'DELIVERED' %}
+                        <form method="POST" action="{% url 'advance_package' pkg.id %}">
+                          {% csrf_token %}
+                          <button type="submit" class="cpd-menu-item" role="menuitem">
+                            <span>Advance to Next Stop</span>
+                          </button>
+                        </form>
+                      {% endif %}
+                      {% if pkg.is_paused %}
+                        <button
+                          type="button"
+                          class="cpd-menu-item open-hold-btn"
+                          role="menuitem"
+                          data-action="{% url 'hold_package' pkg.id %}"
+                          data-tracking="{{ pkg.tracking_number }}"
+                          data-reason="{{ pkg.pause_reason|escape }}"
+                          data-city="{{ pkg.live.current_city|escape }}"
+                        >
+                          <span>Edit Hold Reason</span>
+                        </button>
+                      {% endif %}
+                      <a href="{% url 'add_delivery_history' pkg.id %}" class="cpd-menu-item" role="menuitem">Log Manual Checkpoint</a>
+                      <a href="{{ pkg.waybill_url }}" target="_blank" class="cpd-menu-item" role="menuitem">Print QR Waybill</a>
+                      <button type="button" class="cpd-menu-item copy-link-btn" data-url="{{ pkg.view_url }}" role="menuitem">Copy Tracking Link</button>
+                      <a href="{% url 'edit_package' pkg.id %}" class="cpd-menu-item" role="menuitem">Edit Consignment</a>
+                      <div class="my-1 border-t border-white/[0.08]"></div>
+                      <form method="POST" action="{% url 'delete_package' pkg.id %}" onsubmit="return confirm('Delete consignment {{ pkg.tracking_number }} permanently?');">
+                        {% csrf_token %}
+                        <button type="submit" class="cpd-menu-item is-danger" role="menuitem">Delete Consignment</button>
+                      </form>
+                    </div>
+                  </div>
                 </div>
               </td>
             </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
-      <!-- Mobile Cards (shown on mobile) -->
-      <div class="md:hidden space-y-4">
-        {% for package in packages %}
-        <div class="bg-white shadow overflow-hidden rounded-lg">
-          <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
-            <div class="flex justify-between items-start">
-              <h3 class="text-lg leading-6 font-medium text-gray-900">
-                <a href="{{ package.view_url }}" class="text-blue-600 hover:text-blue-800">{{ package.tracking_number }}</a>
-              </h3>
-              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
-                {% if package.status == 'DELIVERED' %} bg-green-100 text-green-800
-                {% elif package.status == 'IN_TRANSIT' %} bg-blue-100 text-blue-800
-                {% elif package.status == 'OUT_FOR_DELIVERY' %} bg-purple-100 text-purple-800
-                {% elif package.status == 'DELAYED' %} bg-red-100 text-red-800
-                {% else %} bg-yellow-100 text-yellow-800 {% endif %}">
-                {{ package.get_status_display }}
-              </span>
+    <!-- Mobile / Tablet Cards -->
+    <div class="lg:hidden space-y-4">
+      {% for pkg in packages %}
+        <div class="cpd-surface p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <a href="{{ pkg.view_url }}" class="font-mono-num text-base font-bold text-[#FAFAFA]">{{ pkg.tracking_number }}</a>
+              <div class="text-xs text-[#A1A1AA] mt-0.5">{{ pkg.live.origin_short }} → {{ pkg.live.destination_short }}</div>
+            </div>
+            <span class="cpd-pill cpd-status-{{ pkg.live.effective_status }}">
+              <span class="cpd-pill-dot"></span>
+              <span>{{ pkg.live.effective_status_display }}</span>
+            </span>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs text-[#A1A1AA] mb-1.5">
+              <span>{{ pkg.live.active_leg_label }}</span>
+              <span class="font-mono-num">{{ pkg.live.progress_percent }}%</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+              <div class="h-full rounded-full" style="width:{{ pkg.live.progress_percent }}%;background:{% if pkg.is_paused %}#F59E0B{% elif pkg.live.effective_status == 'DELIVERED' %}#34D399{% else %}#DFC07D{% endif %};"></div>
             </div>
           </div>
-          <div class="border-t border-gray-200 px-4 py-5 sm:p-0">
-            <dl class="sm:divide-y sm:divide-gray-200">
-              <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt class="text-sm font-medium text-gray-500">Current Location</dt>
-                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ package.current_city|default:"-" }}</dd>
-              </div>
-              <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt class="text-sm font-medium text-gray-500">Destination</dt>
-                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ package.destination_city|default:"-" }}</dd>
-              </div>
-              <div class="py-4 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt class="text-sm font-medium text-gray-500">Est. Delivery</dt>
-                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ package.estimated_delivery|date:"M j, Y"|default:"-" }}</dd>
-              </div>
-            </dl>
-          </div>
-          <div class="px-4 py-4 bg-gray-50 flex justify-end space-x-4">
-            <a href="{{ package.view_url }}" class="text-indigo-600 hover:text-indigo-900" title="View">
-              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-            </a>
-            <button type="button" class="copy-link-btn text-gray-600 hover:text-gray-900" data-url="{{ package.view_url }}" title="Copy Link">
-              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </button>
-            <a href="#" class="text-yellow-600 hover:text-yellow-900" title="Edit">
-              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
-            </a>
-            <a href="#" class="text-red-600 hover:text-red-900" title="Delete">
-              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </a>
-            <a href="{% url "add_delivery_history" package.id %}" class="text-blue-600 hover:text-blue-900" title="Edit History">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M15.232 5.232l3.536 3.536M9 11l6.293-6.293a1 1 0 011.414 0l2.586 2.586a1 1 0 010 1.414L13 15l-4 1 1-4z" />
-                </svg>
-            </a>
 
+          {% if pkg.is_paused and pkg.pause_reason %}
+            <div class="cpd-alert-hold p-3 text-xs">{{ pkg.pause_reason }}</div>
+          {% endif %}
+
+          <div class="space-y-2.5 pt-3 border-t border-white/[0.08]">
+            <div class="grid grid-cols-2 gap-2">
+              {% if pkg.is_paused %}
+                <form method="POST" action="{% url 'resume_package' pkg.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="cpd-btn-emerald w-full py-2.5 text-xs">Resume Transit</button>
+                </form>
+              {% elif pkg.live.effective_status != 'DELIVERED' %}
+                <button
+                  type="button"
+                  class="cpd-btn-amber w-full py-2.5 text-xs open-hold-btn"
+                  data-action="{% url 'hold_package' pkg.id %}"
+                  data-tracking="{{ pkg.tracking_number }}"
+                  data-reason=""
+                  data-city="{{ pkg.live.current_city|escape }}"
+                >
+                  Stop / Hold
+                </button>
+              {% else %}
+                <a href="{{ pkg.waybill_url }}" target="_blank" class="cpd-btn-secondary w-full py-2.5 text-xs">QR Waybill</a>
+              {% endif %}
+              <a href="{{ pkg.view_url }}" class="cpd-btn-primary w-full py-2.5 text-xs">Open Live Map</a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              {% if not pkg.is_paused and pkg.live.effective_status != 'DELIVERED' %}
+                <form method="POST" action="{% url 'advance_package' pkg.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="cpd-btn-secondary !py-2 !px-3 text-xs">Next Stop</button>
+                </form>
+              {% elif pkg.is_paused %}
+                <button
+                  type="button"
+                  class="cpd-btn-secondary !py-2 !px-3 text-xs open-hold-btn"
+                  data-action="{% url 'hold_package' pkg.id %}"
+                  data-tracking="{{ pkg.tracking_number }}"
+                  data-reason="{{ pkg.pause_reason|escape }}"
+                  data-city="{{ pkg.live.current_city|escape }}"
+                >
+                  Edit Reason
+                </button>
+              {% endif %}
+              <a href="{% url 'add_delivery_history' pkg.id %}" class="cpd-btn-secondary !py-2 !px-3 text-xs">+ Stop</a>
+              <a href="{{ pkg.waybill_url }}" target="_blank" class="cpd-btn-secondary !py-2 !px-3 text-xs">QR</a>
+              <button type="button" class="cpd-btn-secondary !py-2 !px-3 text-xs copy-link-btn" data-url="{{ pkg.view_url }}">Copy</button>
+              <a href="{% url 'edit_package' pkg.id %}" class="cpd-btn-secondary !py-2 !px-3 text-xs">Edit</a>
+              <form method="POST" action="{% url 'delete_package' pkg.id %}" onsubmit="return confirm('Delete {{ pkg.tracking_number }} permanently?');">
+                {% csrf_token %}
+                <button type="submit" class="cpd-btn-danger !py-2 !px-3 text-xs">Delete</button>
+              </form>
+            </div>
           </div>
         </div>
-        {% endfor %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="cpd-surface p-12 text-center">
+      <h2 class="font-display text-lg font-bold text-[#FAFAFA]">No consignments match this view</h2>
+      <p class="text-sm text-[#A1A1AA] mt-1.5">Launch your first international corridor shipment to preview live simulation and radar tracking.</p>
+      <div class="mt-6">
+        <a href="{% url 'create_package' %}" class="cpd-btn-primary">Create New Consignment</a>
       </div>
-    {% else %}
-      <!-- Empty State -->
-      <div class="text-center bg-white py-16 px-6 rounded-lg shadow">
-        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-        </svg>
-        <h3 class="mt-2 text-lg font-medium text-gray-900">No packages</h3>
-        <p class="mt-1 text-sm text-gray-500">Get started by creating a new package.</p>
-        <div class="mt-6">
-          <a href="#" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-            <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
-            New Package
-          </a>
-        </div>
-      </div>
-    {% endif %}
-  </div>
+    </div>
+  {% endif %}
+
 </div>
 
+<!-- Reusable Stop / Hold With Reason Modal -->
+<div id="cpd-list-hold-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="cpd-list-hold-title">
+  <div class="cpd-surface-raised w-full max-w-lg p-6">
+    <div class="flex items-center justify-between mb-3">
+      <h2 id="cpd-list-hold-title" class="font-display text-lg font-bold text-[#FAFAFA]">Stop & Hold Consignment</h2>
+      <button type="button" id="cpd-list-hold-close" class="text-[#A1A1AA] hover:text-[#FAFAFA] p-1" aria-label="Close modal">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <p class="text-xs text-[#A1A1AA] mb-4">
+      Stopping freezes the live route timer immediately and shows your delay explanation on the public tracking dossier.
+    </p>
+
+    <form id="cpd-list-hold-form" method="POST" action="" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label for="list_hold_reason" class="block text-xs font-semibold text-[#E4E4E7] mb-1.5">Reason for Stop / Delay</label>
+        <textarea id="list_hold_reason" name="reason" rows="3" required class="cpd-textarea text-sm" placeholder="e.g. Held at Frankfurt Customs for inspection and document verification."></textarea>
+      </div>
+
+      <div>
+        <div class="text-[11px] text-[#71717A] mb-1.5">Quick templates:</div>
+        <div class="flex flex-wrap gap-1.5">
+          {% for tpl in hold_templates %}
+            <button type="button" data-list-fill-reason="{{ tpl }}" class="text-left text-[11px] px-2.5 py-1 rounded-lg bg-[#09090B] border border-white/[0.08] text-[#A1A1AA] hover:text-[#FAFAFA] hover:border-[#DFC07D]/50 transition-colors">
+              {{ tpl|truncatechars:48 }}
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <label for="list_hold_city" class="block text-xs font-semibold text-[#E4E4E7] mb-1.5">Hold Location / Hub (Optional)</label>
+        <input type="text" id="list_hold_city" name="hold_city" class="cpd-input text-sm" placeholder="Current corridor hub" />
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" id="cpd-list-hold-cancel" class="cpd-btn-secondary text-xs">Cancel</button>
+        <button type="submit" class="cpd-btn-amber !py-2.5 !px-4 text-xs font-bold">Freeze & Publish Hold Reason</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  // Copy link functionality
-  const copyButtons = document.querySelectorAll('.copy-link-btn');
-  
-  copyButtons.forEach(button => {
-    button.addEventListener('click', async function() {
-      const urlToCopy = this.dataset.url;
-      const originalHTML = this.innerHTML;
-      
-      try {
-        await navigator.clipboard.writeText(urlToCopy);
-        
-        // Show success feedback
-        this.innerHTML = `
-          <svg class="h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-          </svg>
-        `;
-        this.title = 'Copied!';
-        
-        // Revert after 2 seconds
-        setTimeout(() => {
-          this.innerHTML = originalHTML;
-          this.title = 'Copy Link';
-        }, 2000);
-      } catch (err) {
-        console.error('Failed to copy: ', err);
-        this.innerHTML = `
-          <svg class="h-5 w-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        `;
-        this.title = 'Failed to copy';
-        
-        setTimeout(() => {
-          this.innerHTML = originalHTML;
-          this.title = 'Copy Link';
-        }, 2000);
+document.addEventListener('DOMContentLoaded', () => {
+  // Popover ••• dropdown menus
+  function closeAllMenus() {
+    document.querySelectorAll('.cpd-menu-popover').forEach((m) => m.classList.add('hidden'));
+    document.querySelectorAll('.cpd-menu-trigger').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  }
+
+  document.querySelectorAll('.cpd-menu-trigger').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = btn.parentElement.querySelector('.cpd-menu-popover');
+      const isOpen = !menu.classList.contains('hidden');
+      closeAllMenus();
+      if (!isOpen) {
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
       }
     });
   });
+
+  document.addEventListener('click', closeAllMenus);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAllMenus();
+  });
+
+  // Copy link
+  document.querySelectorAll('.copy-link-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.url);
+        const old = btn.textContent;
+        btn.textContent = 'Copied Link';
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      } catch (_) {}
+    });
+  });
+
+  // Hold modal wiring
+  const modal = document.getElementById('cpd-list-hold-modal');
+  const form = document.getElementById('cpd-list-hold-form');
+  const title = document.getElementById('cpd-list-hold-title');
+  const reasonInput = document.getElementById('list_hold_reason');
+  const cityInput = document.getElementById('list_hold_city');
+  const closeBtn = document.getElementById('cpd-list-hold-close');
+  const cancelBtn = document.getElementById('cpd-list-hold-cancel');
+
+  function closeModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  document.querySelectorAll('.open-hold-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      closeAllMenus();
+      form.action = btn.dataset.action;
+      title.textContent = `Stop & Hold ${btn.dataset.tracking}`;
+      reasonInput.value = btn.dataset.reason || '';
+      cityInput.value = btn.dataset.city || '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      reasonInput.focus();
+    });
+  });
+
+  document.querySelectorAll('[data-list-fill-reason]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      reasonInput.value = btn.dataset.listFillReason;
+    });
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  }
 });
 </script>
 {% endblock %}

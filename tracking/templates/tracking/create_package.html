@@ -1,218 +1,600 @@
 {% extends 'tracking/base.html' %}
+{% load static %}
+
+{% block title %}Launch New Consignment — Continental Private Delivery{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+{% endblock %}
+
 {% block content %}
-<div class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-  <div class="max-w-3xl mx-auto">
-    <div class="bg-white shadow rounded-lg overflow-hidden">
-      <div class="bg-blue-600 px-6 py-4">
-        <h2 class="text-2xl font-bold text-white">Create New Package</h2>
-        <p class="mt-1 text-blue-100">Enter package details to create a new tracking record</p>
-      </div>
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-7 sm:py-10">
 
-      <div class="px-6 py-6">
-        {% if error %}
-        <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500">
-          <p class="text-red-700">{{ error }}</p>
-        </div>
-        {% endif %}
-
-        <form method="POST" id="packageForm" class="space-y-6">
-          {% csrf_token %}
-          
-          <div>
-            <label for="tracking_number" class="block text-sm font-medium text-gray-700 mb-1">
-              Tracking Number <span class="text-red-500">*</span>
-            </label>
-            <input type="text" name="tracking_number" id="tracking_number" required
-                   class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border"
-                   placeholder="e.g. ABC123456789">
-          </div>
-
-          <div>
-            <label for="status" class="block text-sm font-medium text-gray-700 mb-1">
-              Status <span class="text-red-500">*</span>
-            </label>
-            <select name="status" id="status" required
-                    class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border">
-              <option value="" disabled selected>Select status</option>
-              <option value="PENDING">Pending</option>
-              <option value="IN_TRANSIT">In Transit</option>
-              <option value="DELAYED">Delayed</option>
-              <option value="DELIVERED">Delivered</option>
-            </select>
-          </div>
-
-          <div class="relative">
-            <label for="current_city" class="block text-sm font-medium text-gray-700 mb-1">
-              Current Location <span class="text-red-500">*</span>
-            </label>
-            <input type="text" name="current_city" id="current_city" autocomplete="off" required
-                   class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border"
-                   placeholder="Start typing city name...">
-            <div id="city_suggestions" class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto hidden"></div>
-            <input type="hidden" name="latitude" id="latitude" />
-            <input type="hidden" name="longitude" id="longitude" />
-          </div>
-
-          <div class="relative">
-            <label for="destination_city" class="block text-sm font-medium text-gray-700 mb-1">
-              Destination <span class="text-red-500">*</span>
-            </label>
-            <input type="text" name="destination_city" id="destination_city" autocomplete="off" required
-                   class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border"
-                   placeholder="Start typing city name...">
-            <div id="destination_suggestions" class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto hidden"></div>
-            <input type="hidden" name="destination_latitude" id="destination_latitude" />
-            <input type="hidden" name="destination_longitude" id="destination_longitude" />
-          </div>
-
-          <div>
-            <label for="estimated_delivery" class="block text-sm font-medium text-gray-700 mb-1">
-              Estimated Delivery <span class="text-red-500">*</span>
-            </label>
-            <input type="datetime-local" name="estimated_delivery" id="estimated_delivery" required
-                   class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border">
-          </div>
-
-          <div class="pt-4">
-            <button type="submit" 
-                    class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
-              <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-              </svg>
-              Create Package
-            </button>
-          </div>
-        </form>
-      </div>
+  <div class="flex items-center justify-between gap-4 mb-6">
+    <div>
+      <a href="{% url 'list_packages' %}" class="text-xs text-[#A1A1AA] hover:text-[#FAFAFA] inline-flex items-center gap-1 mb-2">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+        Back to Command Center
+      </a>
+      <h1 class="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-[#FAFAFA]">Launch Consignment & Corridor</h1>
+      <p class="text-sm text-[#A1A1AA] mt-1">Pick a corridor preset, choose from 80+ instant global hubs, or tap directly on the map.</p>
     </div>
   </div>
+
+  {% if error %}
+    <div class="cpd-alert-error px-4 py-3.5 text-sm mb-6">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" id="cpd-create-form" class="space-y-6">
+    {% csrf_token %}
+    <input type="hidden" name="route_preset" id="route_preset" value="{{ form_data.route_preset|default:'' }}" />
+
+    <!-- 1-Click Corridor Presets -->
+    <div class="cpd-surface p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-2 mb-3.5">
+        <h2 class="font-display text-base font-semibold text-[#FAFAFA]">1-Click International Corridors</h2>
+        <span class="font-mono-num text-[10.5px] text-[#71717A] hidden sm:inline">AUTO-FILLS ROUTE & HUBS</span>
+      </div>
+
+      <div class="cpd-hscroll sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-2.5">
+        {% for key, p in presets.items %}
+          <button
+            type="button"
+            data-preset-key="{{ key }}"
+            class="preset-btn shrink-0 w-[230px] sm:w-auto text-left p-3.5 sm:p-3 rounded-xl bg-[#09090B] border border-white/[0.08] hover:border-[#DFC07D]/60 transition-colors"
+          >
+            <div class="flex items-center justify-between">
+              <span class="font-mono-num text-xs font-bold text-[#DFC07D]">{{ p.origin.code }} → {{ p.destination.code }}</span>
+              <span class="font-mono-num text-[10px] text-[#71717A]">{{ p.default_days }}d</span>
+            </div>
+            <div class="text-xs font-medium text-[#FAFAFA] mt-1">{{ p.origin.city }} → {{ p.destination.city }}</div>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Smart City Pickers + Live Mini-Map Route Preview -->
+    <div class="cpd-surface p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-display text-base font-semibold text-[#FAFAFA]">Origin, Destination & Live Map Preview</h2>
+        <button type="button" id="cpd-swap-cities" class="cpd-btn-secondary !py-1.5 !px-3 text-xs">
+          <svg class="w-3.5 h-3.5 text-[#DFC07D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m17 2 4 4-4 4"/><path d="M3 6h18"/>
+            <path d="m7 22-4-4 4-4"/><path d="M21 18H3"/>
+          </svg>
+          <span>Swap Cities</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Origin Picker -->
+        <div class="relative">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="origin_city" class="text-xs font-semibold text-[#E4E4E7]">Origin City *</label>
+            <span id="origin_coord_badge"></span>
+          </div>
+          <div class="relative">
+            <input
+              type="text"
+              name="origin_city"
+              id="origin_city"
+              autocomplete="off"
+              required
+              value="{{ form_data.origin_city|default:'' }}"
+              class="cpd-input !pr-9"
+              placeholder="Tap to pick city or type name..."
+            />
+            <button type="button" id="origin_open_btn" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md text-[#71717A] hover:text-[#FAFAFA] flex items-center justify-center" aria-label="Browse origin cities">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div id="origin_suggestions" class="cpd-autocomplete-menu hidden"></div>
+          <div id="origin_recent_chips" class="cpd-hscroll mt-2 hidden"></div>
+          <input type="hidden" name="origin_latitude" id="origin_latitude" value="{{ form_data.origin_latitude|default:'' }}" />
+          <input type="hidden" name="origin_longitude" id="origin_longitude" value="{{ form_data.origin_longitude|default:'' }}" />
+        </div>
+
+        <!-- Destination Picker -->
+        <div class="relative">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="destination_city" class="text-xs font-semibold text-[#E4E4E7]">Destination City *</label>
+            <span id="destination_coord_badge"></span>
+          </div>
+          <div class="relative">
+            <input
+              type="text"
+              name="destination_city"
+              id="destination_city"
+              autocomplete="off"
+              required
+              value="{{ form_data.destination_city|default:'' }}"
+              class="cpd-input !pr-9"
+              placeholder="Tap to pick city or type name..."
+            />
+            <button type="button" id="destination_open_btn" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md text-[#71717A] hover:text-[#FAFAFA] flex items-center justify-center" aria-label="Browse destination cities">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div id="destination_suggestions" class="cpd-autocomplete-menu hidden"></div>
+          <div id="destination_recent_chips" class="cpd-hscroll mt-2 hidden"></div>
+          <input type="hidden" name="destination_latitude" id="destination_latitude" value="{{ form_data.destination_latitude|default:'' }}" />
+          <input type="hidden" name="destination_longitude" id="destination_longitude" value="{{ form_data.destination_longitude|default:'' }}" />
+        </div>
+      </div>
+
+      <!-- Interactive Dark Mini-Map Preview + Tap-to-Pin Mode -->
+      <div class="rounded-2xl border border-white/[0.09] bg-[#09090B] overflow-hidden">
+        <div class="px-3.5 py-2.5 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+          <div class="cpd-hscroll items-center">
+            <button type="button" data-map-pick-mode="preview" class="map-mode-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAFAFA] text-[#09090B] transition-colors">
+              Route Preview
+            </button>
+            <button type="button" data-map-pick-mode="origin" class="map-mode-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.05] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors">
+              Tap Map: Set Origin
+            </button>
+            <button type="button" data-map-pick-mode="destination" class="map-mode-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.05] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors">
+              Tap Map: Set Destination
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3 ml-auto">
+            <span id="cpd-preview-distance" class="font-mono-num text-[11px] text-[#DFC07D]"></span>
+            <button type="button" id="cpd-toggle-map-btn" class="text-xs text-[#A1A1AA] hover:text-[#FAFAFA]">Hide Map</button>
+          </div>
+        </div>
+
+        <div id="cpd-picker-map-wrap" class="relative z-0 isolate h-[250px] sm:h-[310px] w-full">
+          <div id="cpd-picker-map" class="w-full h-full"></div>
+          <div id="cpd-map-hint-pill" class="hidden cpd-glass absolute bottom-3 left-1/2 -translate-x-1/2 z-[450] px-3.5 py-1.5 rounded-full text-[11px] font-medium text-[#FAFAFA] whitespace-nowrap pointer-events-none">
+            Tap anywhere on the map to pin location
+          </div>
+        </div>
+      </div>
+
+      <!-- Transit Speed / Duration -->
+      <div class="pt-3 border-t border-white/[0.07]">
+        <label class="block text-xs font-semibold text-[#E4E4E7] mb-2">Total Transit Duration (Real-Time or Fast Test)</label>
+        <div class="cpd-hscroll sm:flex sm:flex-wrap gap-2 mb-3">
+          <button type="button" data-dur-val="3" data-dur-unit="days" class="dur-chip shrink-0 px-3 py-1.5 rounded-lg text-xs font-mono-num bg-[#09090B] border border-white/[0.1] text-[#D4D4D8] hover:border-[#DFC07D]">3 Days (Standard)</button>
+          <button type="button" data-dur-val="5" data-dur-unit="days" class="dur-chip shrink-0 px-3 py-1.5 rounded-lg text-xs font-mono-num bg-[#09090B] border border-white/[0.1] text-[#D4D4D8] hover:border-[#DFC07D]">5 Days</button>
+          <button type="button" data-dur-val="24" data-dur-unit="hours" class="dur-chip shrink-0 px-3 py-1.5 rounded-lg text-xs font-mono-num bg-[#09090B] border border-white/[0.1] text-[#D4D4D8] hover:border-[#DFC07D]">24 Hours Express</button>
+          <button type="button" data-dur-val="3" data-dur-unit="minutes" class="dur-chip shrink-0 px-3 py-1.5 rounded-lg text-xs font-mono-num bg-[#38BDF8]/12 border border-[#38BDF8]/35 text-[#7DD3FC] hover:border-[#38BDF8]">3 Min (Fast Live Test)</button>
+          <button type="button" data-dur-val="10" data-dur-unit="minutes" class="dur-chip shrink-0 px-3 py-1.5 rounded-lg text-xs font-mono-num bg-[#38BDF8]/12 border border-[#38BDF8]/35 text-[#7DD3FC] hover:border-[#38BDF8]">10 Min Test</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+          <div>
+            <label for="duration_value" class="block text-xs text-[#A1A1AA] mb-1">Duration Amount</label>
+            <input type="number" min="1" name="duration_value" id="duration_value" value="{{ form_data.duration_value|default:'3' }}" class="cpd-input font-mono-num" required />
+          </div>
+          <div>
+            <label for="duration_unit" class="block text-xs text-[#A1A1AA] mb-1">Unit</label>
+            <select name="duration_unit" id="duration_unit" class="cpd-select">
+              <option value="days" {% if form_data.duration_unit == 'days' or not form_data.duration_unit %}selected{% endif %}>Days</option>
+              <option value="hours" {% if form_data.duration_unit == 'hours' %}selected{% endif %}>Hours</option>
+              <option value="minutes" {% if form_data.duration_unit == 'minutes' %}selected{% endif %}>Minutes (Fast Simulation)</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2.5 bg-[#09090B] border border-white/[0.08] rounded-xl px-3.5 py-3 cursor-pointer">
+            <input type="checkbox" name="auto_simulate" id="auto_simulate" checked class="w-4 h-4 accent-[#DFC07D]" />
+            <span class="text-xs font-medium text-[#D4D4D8]">Auto-progress route stops</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Waybill & Consignment Details -->
+    <div class="cpd-surface p-5 sm:p-6 space-y-5">
+      <h2 class="font-display text-base font-semibold text-[#FAFAFA]">Waybill & Consignment Manifest</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="tracking_number" class="block text-xs font-semibold text-[#E4E4E7] mb-1.5">Waybill / Tracking Number *</label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              name="tracking_number"
+              id="tracking_number"
+              required
+              value="{{ suggested_tracking }}"
+              class="cpd-input font-mono-num uppercase"
+            />
+            <button type="button" id="cpd-regen-id" class="cpd-btn-secondary text-xs shrink-0">Regenerate</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="service_type" class="block text-xs font-semibold text-[#E4E4E7] mb-1.5">Service Tier</label>
+          <select name="service_type" id="service_type" class="cpd-select">
+            {% for val, label in service_choices %}
+              <option value="{{ val }}" {% if form_data.service_type == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label for="sender_name" class="block text-xs font-semibold text-[#E4E4E7] mb-1.5">Shipper / Sender Name</label>
+          <input type="text" name="sender_name" id="sender_name" value="{{ form_data.sender_name|default:'' }}" class="cpd-input" placeholder="e.g. Pacific Holdings Shanghai" />
+        </div>
+
+        <div>
+          <label for="recipient_name" class="block text-xs font-semibold text-[#E4E4E7] mb-1.5">Consignee / Recipient Name</label>
+          <input type="text" name="recipient_name" id="recipient_name" value="{{ form_data.recipient_name|default:'' }}" class="cpd-input" placeholder="e.g. Meridian Private Office NYC" />
+        </div>
+
+        <div>
+          <label for="recipient_contact" class="block text-xs font-semibold text-[#E4E4E7] mb-1.5">Recipient Contact (Optional)</label>
+          <input type="text" name="recipient_contact" id="recipient_contact" value="{{ form_data.recipient_contact|default:'' }}" class="cpd-input" placeholder="Phone or email" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="weight_kg" class="block text-xs font-semibold text-[#E4E4E7] mb-1.5">Weight (kg)</label>
+            <input type="number" step="0.01" min="0" name="weight_kg" id="weight_kg" value="{{ form_data.weight_kg|default:'4.5' }}" class="cpd-input font-mono-num" />
+          </div>
+          <div>
+            <label for="pieces" class="block text-xs font-semibold text-[#E4E4E7] mb-1.5">Pieces</label>
+            <input type="number" min="1" name="pieces" id="pieces" value="{{ form_data.pieces|default:'1' }}" class="cpd-input font-mono-num" />
+          </div>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="package_description" class="block text-xs font-semibold text-[#E4E4E7] mb-1.5">Contents / Consignment Note</label>
+          <input type="text" name="package_description" id="package_description" value="{{ form_data.package_description|default:'' }}" class="cpd-input" placeholder="e.g. Sealed Diplomatic Documents & Precision Equipment" />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
+      <a href="{% url 'list_packages' %}" class="cpd-btn-secondary py-3">Cancel</a>
+      <button type="submit" class="cpd-btn-primary px-6 py-3">Launch Live Consignment</button>
+    </div>
+  </form>
+
 </div>
 
+<script id="cpd-presets-json" type="application/json">{{ presets_json|safe }}</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{% static 'js/city-picker.js' %}"></script>
 <script>
-// Function to set up city autocomplete for a given input field
-function setupCityAutocomplete({ inputId, suggestionsId, latId, lonId }) {
-    const input = document.getElementById(inputId);
-    const suggestionsBox = document.getElementById(suggestionsId);
-    const latInput = document.getElementById(latId);
-    const lonInput = document.getElementById(lonId);
-    let debounceTimeout = null;
-
-    input.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && (!latInput.value || !lonInput.value)) {
-            e.preventDefault();
-        }
-    });
-
-    input.addEventListener('input', function () {
-        const query = this.value.trim();
-        // Clear hidden lat/lon when user types, so they must select from suggestions
-        latInput.value = '';
-        lonInput.value = '';
-
-        // Clear any existing debounce timeout
-        if (debounceTimeout) clearTimeout(debounceTimeout);
-
-        // Hide suggestions if query is too short
-        if (query.length < 3) {
-            suggestionsBox.style.display = 'none';
-            suggestionsBox.innerHTML = '';
-            return;
-        }
-
-        // Debounce the API call to prevent excessive requests
-        debounceTimeout = setTimeout(() => {
-            fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&city=${encodeURIComponent(query)}`)
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    suggestionsBox.innerHTML = ''; // Clear previous suggestions
-                    if (data.length === 0) {
-                        suggestionsBox.style.display = 'none'; // Hide if no results
-                        return;
-                    }
-                    // Populate suggestions box
-                    data.forEach(place => {
-                        const div = document.createElement('div');
-                        div.classList.add('p-3', 'cursor-pointer', 'hover:bg-blue-50', 'border-b', 'border-gray-100');
-                        // Display primary name (city) and secondary info (state, country)
-                        div.innerHTML = `
-                            <div class="font-medium">${place.display_name.split(',')[0]}</div>
-                            <div class="text-sm text-gray-500">${place.display_name.split(',').slice(1).join(',').trim()}</div>
-                        `;
-                        // When a suggestion is clicked, populate the input and hidden fields
-                        div.addEventListener('click', () => {
-                            input.value = place.display_name;
-                            latInput.value = place.lat;
-                            lonInput.value = place.lon;
-                            suggestionsBox.innerHTML = '';
-                            suggestionsBox.style.display = 'none'; // Hide suggestions after selection
-                            input.blur(); // Attempt to hide the virtual keyboard
-                        });
-                        suggestionsBox.appendChild(div);
-                    });
-                    suggestionsBox.style.display = 'block'; // Show suggestions
-                })
-                .catch(error => {
-                    console.error("Autocomplete fetch error:", error); // Log errors to console
-                    suggestionsBox.style.display = 'none';
-                    suggestionsBox.innerHTML = '';
-                });
-        }, 300); // 300ms debounce time
-    });
-
-    // Hide suggestions when clicking outside the input and suggestions box
-    document.addEventListener('click', (e) => {
-        // Only hide if the click target is NOT the input field itself and NOT within the suggestions box
-        if (!suggestionsBox.contains(e.target) && e.target !== input) {
-            suggestionsBox.style.display = 'none';
-        }
-    });
-
-    // Re-show suggestions if the input is focused again and has enough text
-    input.addEventListener('focus', function() {
-        const query = this.value.trim();
-        // Only show if there's enough query text and suggestions were previously generated
-        if (query.length >= 3 && suggestionsBox.innerHTML !== '') {
-            suggestionsBox.style.display = 'block';
-        }
-    });
-}
-
-// Ensure the DOM is fully loaded before setting up autocompletes
 document.addEventListener('DOMContentLoaded', () => {
-    // Setup for current location autocomplete
-    setupCityAutocomplete({
-        inputId: 'current_city',
-        suggestionsId: 'city_suggestions',
-        latId: 'latitude',
-        lonId: 'longitude',
-    });
+  const presets = JSON.parse(document.getElementById('cpd-presets-json').textContent || '{}');
+  const presetInput = document.getElementById('route_preset');
+  const origCity = document.getElementById('origin_city');
+  const origLat = document.getElementById('origin_latitude');
+  const origLon = document.getElementById('origin_longitude');
+  const destCity = document.getElementById('destination_city');
+  const destLat = document.getElementById('destination_latitude');
+  const destLon = document.getElementById('destination_longitude');
+  const durVal = document.getElementById('duration_value');
+  const durUnit = document.getElementById('duration_unit');
+  const distLabel = document.getElementById('cpd-preview-distance');
+  const hintPill = document.getElementById('cpd-map-hint-pill');
 
-    // Setup for destination autocomplete
-    setupCityAutocomplete({
-        inputId: 'destination_city',
-        suggestionsId: 'destination_suggestions',
-        latId: 'destination_latitude',
-        lonId: 'destination_longitude',
-    });
+  // Initialize interactive Leaflet dark preview map
+  let pickMode = 'preview';
+  const previewMap = L.map('cpd-picker-map', {
+    zoomControl: true,
+    attributionControl: false,
+    worldCopyJump: true,
+    minZoom: 1,
+    maxZoom: 14,
+  }).setView([26, 20], 2);
 
-    // Client-side validation before form submission
-    document.getElementById('packageForm').addEventListener('submit', function (e) {
-        // Check if hidden lat/lon fields are populated (meaning a selection was made)
-        if (!document.getElementById('latitude').value || !document.getElementById('longitude').value) {
-            e.preventDefault(); // Stop form submission
-            alert('Please select a valid current location from the suggestions.');
-            document.getElementById('current_city').focus(); // Focus on the problematic field
-        } else if (!document.getElementById('destination_latitude').value || !document.getElementById('destination_longitude').value) {
-            e.preventDefault(); // Stop form submission
-            alert('Please select a valid destination from the suggestions.');
-            document.getElementById('destination_city').focus(); // Focus on the problematic field
-        }
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 14,
+  }).addTo(previewMap);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 14,
+    opacity: 0.72,
+  }).addTo(previewMap);
+
+  const tilePane = previewMap.getPane('tilePane');
+  if (tilePane) tilePane.classList.add('cpd-tiles-dark');
+
+  const routeLayer = L.layerGroup().addTo(previewMap);
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const toRad = (d) => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+  }
+
+  function slerpArc(lat1, lon1, lat2, lon2, steps = 32) {
+    const toRad = (d) => (d * Math.PI) / 180;
+    const toDeg = (r) => (r * 180) / Math.PI;
+    const p1 = toRad(lat1), l1 = toRad(lon1);
+    const p2 = toRad(lat2), l2 = toRad(lon2);
+    const x1 = Math.cos(p1) * Math.cos(l1), y1 = Math.cos(p1) * Math.sin(l1), z1 = Math.sin(p1);
+    const x2 = Math.cos(p2) * Math.cos(l2), y2 = Math.cos(p2) * Math.sin(l2), z2 = Math.sin(p2);
+    const dot = Math.max(-1, Math.min(1, x1 * x2 + y1 * y2 + z1 * z2));
+    const omega = Math.acos(dot);
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      if (omega < 1e-5) {
+        pts.push([lat1 + (lat2 - lat1) * t, lon1 + (lon2 - lon1) * t]);
+      } else {
+        const s = Math.sin(omega);
+        const a = Math.sin((1 - t) * omega) / s;
+        const b = Math.sin(t * omega) / s;
+        const x = a * x1 + b * x2, y = a * y1 + b * y2, z = a * z1 + b * z2;
+        pts.push([toDeg(Math.atan2(z, Math.sqrt(x * x + y * y))), toDeg(Math.atan2(y, x))]);
+      }
+    }
+    // Unwrap longitudes cleanly
+    for (let i = 1; i < pts.length; i++) {
+      while (pts[i][1] - pts[i - 1][1] > 180) pts[i][1] -= 360;
+      while (pts[i][1] - pts[i - 1][1] < -180) pts[i][1] += 360;
+    }
+    return pts;
+  }
+
+  function redrawPreviewMap(fitView = true) {
+    routeLayer.clearLayers();
+    const oLat = parseFloat(origLat.value);
+    const oLon = parseFloat(origLon.value);
+    const dLat = parseFloat(destLat.value);
+    const dLon = parseFloat(destLon.value);
+    const hasO = !Number.isNaN(oLat) && !Number.isNaN(oLon);
+    const hasD = !Number.isNaN(dLat) && !Number.isNaN(dLon);
+    const bounds = [];
+
+    if (hasO && hasD) {
+      // If a preset corridor is selected, trace through its hubs so the preview matches the real live map!
+      const activePreset = presetInput.value && presets[presetInput.value] ? presets[presetInput.value] : null;
+      const stops = [[oLat, oLon]];
+      if (activePreset && Array.isArray(activePreset.hubs)) {
+        activePreset.hubs.forEach((h) => stops.push([h.lat, h.lon]));
+      }
+      stops.push([dLat, dLon]);
+
+      let fullArc = [];
+      let totalKm = 0;
+      for (let s = 0; s < stops.length - 1; s++) {
+        const seg = slerpArc(stops[s][0], stops[s][1], stops[s + 1][0], stops[s + 1][1], 24);
+        fullArc = fullArc.concat(s === 0 ? seg : seg.slice(1));
+        totalKm += haversineKm(stops[s][0], stops[s][1], stops[s + 1][0], stops[s + 1][1]);
+      }
+      for (let i = 1; i < fullArc.length; i++) {
+        while (fullArc[i][1] - fullArc[i - 1][1] > 180) fullArc[i][1] -= 360;
+        while (fullArc[i][1] - fullArc[i - 1][1] < -180) fullArc[i][1] += 360;
+      }
+
+      L.polyline(fullArc, { color: '#DFC07D', weight: 8, opacity: 0.14 }).addTo(routeLayer);
+      L.polyline(fullArc, { color: '#DFC07D', weight: 2.8, opacity: 0.95, dashArray: '6, 6' }).addTo(routeLayer);
+      fullArc.forEach((p) => bounds.push(p));
+
+      // Draw intermediate hub dots on preview when preset is active
+      if (activePreset && Array.isArray(activePreset.hubs)) {
+        activePreset.hubs.forEach((h) => {
+          L.circleMarker([h.lat, h.lon], {
+            radius: 4.5,
+            fillColor: '#18181B',
+            color: '#DFC07D',
+            weight: 2,
+            fillOpacity: 1,
+          }).addTo(routeLayer);
+        });
+      }
+
+      distLabel.textContent = `~${Math.round(totalKm).toLocaleString()} km corridor`;
+    } else {
+      distLabel.textContent = '';
+    }
+
+    if (hasO) {
+      L.circleMarker([oLat, oLon], {
+        radius: 6.5,
+        fillColor: '#DFC07D',
+        color: '#09090B',
+        weight: 2.5,
+        fillOpacity: 1,
+      })
+        .bindTooltip(`Origin · ${(origCity.value || 'Origin').split(',')[0]}`, {
+          permanent: true,
+          direction: 'bottom',
+          offset: [0, 8],
+          className: 'cpd-map-tooltip',
+        })
+        .addTo(routeLayer);
+      bounds.push([oLat, oLon]);
+    }
+
+    if (hasD) {
+      L.circleMarker([dLat, dLon], {
+        radius: 6.5,
+        fillColor: '#38BDF8',
+        color: '#09090B',
+        weight: 2.5,
+        fillOpacity: 1,
+      })
+        .bindTooltip(`Dest · ${(destCity.value || 'Destination').split(',')[0]}`, {
+          permanent: true,
+          direction: 'bottom',
+          offset: [0, 8],
+          className: 'cpd-map-tooltip',
+        })
+        .addTo(routeLayer);
+      bounds.push([dLat, dLon]);
+    }
+
+    if (fitView && bounds.length > 1) {
+      previewMap.fitBounds(bounds, { padding: [44, 44], maxZoom: 9 });
+    } else if (fitView && bounds.length === 1) {
+      previewMap.setView(bounds[0], 5);
+    }
+  }
+
+  // Attach Instant 80+ City Directory + Worldwide Fallback + Recent Chips
+  const originPicker = CPDCityPicker.attachSmartCityPicker({
+    inputEl: origCity,
+    menuEl: document.getElementById('origin_suggestions'),
+    latEl: origLat,
+    lonEl: origLon,
+    badgeEl: document.getElementById('origin_coord_badge'),
+    recentContainerEl: document.getElementById('origin_recent_chips'),
+    storageKey: 'cpd_recent_origins',
+    onSelect: () => {
+      presetInput.value = '';
+      redrawPreviewMap(true);
+    },
+  });
+
+  const destPicker = CPDCityPicker.attachSmartCityPicker({
+    inputEl: destCity,
+    menuEl: document.getElementById('destination_suggestions'),
+    latEl: destLat,
+    lonEl: destLon,
+    badgeEl: document.getElementById('destination_coord_badge'),
+    recentContainerEl: document.getElementById('destination_recent_chips'),
+    storageKey: 'cpd_recent_destinations',
+    onSelect: () => {
+      presetInput.value = '';
+      redrawPreviewMap(true);
+    },
+  });
+
+  document.getElementById('origin_open_btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    origCity.focus();
+    originPicker.openMenu(true);
+  });
+
+  document.getElementById('destination_open_btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    destCity.focus();
+    destPicker.openMenu(true);
+  });
+
+  // Map Tap-to-Pin mode switching
+  function setMapPickMode(mode) {
+    pickMode = mode;
+    document.querySelectorAll('.map-mode-btn').forEach((btn) => {
+      const active = btn.dataset.mapPickMode === mode;
+      btn.style.backgroundColor = active ? '#FAFAFA' : 'rgba(255,255,255,0.05)';
+      btn.style.color = active ? '#09090B' : '#A1A1AA';
     });
+    const mapContainer = document.getElementById('cpd-picker-map');
+    if (mode === 'preview') {
+      mapContainer.style.cursor = '';
+      hintPill.classList.add('hidden');
+    } else {
+      mapContainer.style.cursor = 'crosshair';
+      hintPill.textContent = mode === 'origin' ? 'Tap anywhere on the map to set Origin' : 'Tap anywhere on the map to set Destination';
+      hintPill.classList.remove('hidden');
+    }
+  }
+
+  document.querySelectorAll('.map-mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setMapPickMode(btn.dataset.mapPickMode));
+  });
+
+  // Tap on map -> drop pin + reverse geocode city name automatically
+  previewMap.on('click', async (e) => {
+    if (pickMode === 'preview') return;
+    const lat = e.latlng.lat;
+    const lon = e.latlng.lng;
+    const targetMode = pickMode;
+
+    hintPill.textContent = 'Resolving city name...';
+    const resolvedCity = await CPDCityPicker.reverseGeocode(lat, lon);
+    presetInput.value = '';
+
+    if (targetMode === 'origin') {
+      originPicker.selectCity({ city: resolvedCity, lat, lon }, true);
+      setMapPickMode(destLat.value ? 'preview' : 'destination');
+    } else {
+      destPicker.selectCity({ city: resolvedCity, lat, lon }, true);
+      setMapPickMode('preview');
+    }
+    redrawPreviewMap(false);
+  });
+
+  // Hide / Show Mini Map toggle
+  const toggleMapBtn = document.getElementById('cpd-toggle-map-btn');
+  const mapWrap = document.getElementById('cpd-picker-map-wrap');
+  if (toggleMapBtn && mapWrap) {
+    toggleMapBtn.addEventListener('click', () => {
+      const hidden = mapWrap.classList.toggle('hidden');
+      toggleMapBtn.textContent = hidden ? 'Show Map' : 'Hide Map';
+      if (!hidden) {
+        setTimeout(() => {
+          previewMap.invalidateSize();
+          redrawPreviewMap(true);
+        }, 60);
+      }
+    });
+  }
+
+  // Swap Origin <-> Destination
+  document.getElementById('cpd-swap-cities').addEventListener('click', () => {
+    const tmp = { c: origCity.value, lat: origLat.value, lon: origLon.value };
+    origCity.value = destCity.value;
+    origLat.value = destLat.value;
+    origLon.value = destLon.value;
+    destCity.value = tmp.c;
+    destLat.value = tmp.lat;
+    destLon.value = tmp.lon;
+    presetInput.value = '';
+    originPicker.updateBadge();
+    destPicker.updateBadge();
+    redrawPreviewMap(true);
+  });
+
+  // 1-Click Corridor Presets
+  document.querySelectorAll('.preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.presetKey;
+      const p = presets[key];
+      if (!p) return;
+
+      originPicker.selectCity({ city: p.origin.city, code: p.origin.code, lat: p.origin.lat, lon: p.origin.lon }, true);
+      destPicker.selectCity({ city: p.destination.city, code: p.destination.code, lat: p.destination.lat, lon: p.destination.lon }, true);
+      presetInput.value = key;
+      durVal.value = p.default_days || 3;
+      durUnit.value = 'days';
+
+      document.querySelectorAll('.preset-btn').forEach((b) => {
+        b.style.borderColor = b === btn ? '#DFC07D' : 'rgba(255,255,255,0.08)';
+        b.style.backgroundColor = b === btn ? 'rgba(223,192,125,0.1)' : '#09090B';
+      });
+      redrawPreviewMap(true);
+    });
+  });
+
+  // Quick duration chips
+  document.querySelectorAll('.dur-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      durVal.value = chip.dataset.durVal;
+      durUnit.value = chip.dataset.durUnit;
+    });
+  });
+
+  // Regenerate tracking number
+  const regenBtn = document.getElementById('cpd-regen-id');
+  const trackInput = document.getElementById('tracking_number');
+  if (regenBtn && trackInput) {
+    regenBtn.addEventListener('click', () => {
+      const num = Math.floor(100000 + Math.random() * 900000);
+      trackInput.value = `CPD-${num}`;
+    });
+  }
+
+  setTimeout(() => {
+    previewMap.invalidateSize();
+    redrawPreviewMap(true);
+  }, 120);
 });
 </script>
 {% endblock %}

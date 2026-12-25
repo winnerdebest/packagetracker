@@ -2,8 +2,10 @@ __pycache__/
 *.pyc
 code/
 *.env
+.env
+db.sqlite3
+staticfiles/
 media/
-static/
 node/
 *.log
 activate_django.bat
