@@ -17,6 +17,6 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: ALLOWED_HOSTS
-        value: ".onrender.com"
+        value: "continentalprivate.delivery,www.continentalprivate.delivery,.onrender.com"
       - key: CSRF_TRUSTED_ORIGINS
-        value: "https://*.onrender.com"
+        value: "https://continentalprivate.delivery,https://www.continentalprivate.delivery,https://*.onrender.com"

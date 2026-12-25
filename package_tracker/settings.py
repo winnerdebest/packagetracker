@@ -22,30 +22,33 @@ SECRET_KEY = env(
 if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY environment variable must be set in production.")
 
-ALLOWED_HOSTS = env.list(
-    'ALLOWED_HOSTS',
-    default=[
-        'packagetracker-u8n9.onrender.com',
-        '.onrender.com',
-        '.ngrok-free.app',
-        '.ngrok-free.dev',
-        '.ngrok.io',
-        'localhost',
-        '127.0.0.1',
-    ],
-)
+_base_hosts = [
+    'continentalprivate.delivery',
+    'www.continentalprivate.delivery',
+    '.continentalprivate.delivery',
+    'continental-private-delivery.onrender.com',
+    '.onrender.com',
+    '.ngrok-free.app',
+    '.ngrok-free.dev',
+    '.ngrok.io',
+    'localhost',
+    '127.0.0.1',
+]
+ALLOWED_HOSTS = list(dict.fromkeys(_base_hosts + env.list('ALLOWED_HOSTS', default=[])))
 
-CSRF_TRUSTED_ORIGINS = env.list(
-    'CSRF_TRUSTED_ORIGINS',
-    default=[
-        'https://*.ngrok-free.app',
-        'https://*.ngrok-free.dev',
-        'https://*.ngrok.io',
-        'https://*.onrender.com',
-        'http://127.0.0.1:8000',
-        'http://localhost:8000',
-    ],
-)
+_base_csrf_origins = [
+    'https://continentalprivate.delivery',
+    'https://www.continentalprivate.delivery',
+    'https://*.continentalprivate.delivery',
+    'https://continental-private-delivery.onrender.com',
+    'https://*.onrender.com',
+    'https://*.ngrok-free.app',
+    'https://*.ngrok-free.dev',
+    'https://*.ngrok.io',
+    'http://127.0.0.1:8000',
+    'http://localhost:8000',
+]
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(_base_csrf_origins + env.list('CSRF_TRUSTED_ORIGINS', default=[])))
 
 # Session-based auto logout after 30 minutes of inactivity
 SESSION_COOKIE_AGE = 1800
