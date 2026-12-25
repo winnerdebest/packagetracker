@@ -2,6 +2,11 @@
 {% load static %}
 
 {% block title %}{{ package.tracking_number }} — Live Telemetry | Continental Private Delivery{% endblock %}
+{% block meta_description %}Track consignment {{ package.tracking_number }} ({{ state.origin_code }} → {{ state.destination_code }}) · {{ state.effective_status_display }} · {{ state.progress_percent }}% complete.{% endblock %}
+{% block og_title %}Waybill {{ package.tracking_number }} · {{ state.effective_status_display }} | Continental Private Delivery{% endblock %}
+{% block og_description %}{{ state.origin_short }} ({{ state.origin_code }}) → {{ state.destination_short }} ({{ state.destination_code }}) · {{ state.progress_percent }}% complete · Live radar route & custody updates.{% endblock %}
+{% block twitter_title %}Waybill {{ package.tracking_number }} · {{ state.effective_status_display }} | Continental Private Delivery{% endblock %}
+{% block twitter_description %}{{ state.origin_short }} ({{ state.origin_code }}) → {{ state.destination_short }} ({{ state.destination_code }}) · {{ state.progress_percent }}% complete · Live radar route & custody updates.{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
